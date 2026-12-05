@@ -1,0 +1,19 @@
+# --- data / ML ---
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.4
+joblib>=1.2
+scipy>=1.10
+pydantic>=2.6
+matplotlib>=3.8
+torch>=2.2
+
+# --- Flask API + Parquet extraction ---
+Flask>=3.1,<4
+requests>=2.31
+pyarrow>=15
+python-dotenv>=1.0
+
+# --- web app ---
+streamlit>=1.57
+# altair is installed together with streamlit

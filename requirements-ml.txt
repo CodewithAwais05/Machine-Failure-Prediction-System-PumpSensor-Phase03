@@ -1,0 +1,7 @@
+# Phase 02 additions (tested with the versions in comments; other versions untested)
+scikit-learn>=1.2   # tested: 1.9.1
+joblib>=1.2         # tested: 1.6.0
+pandas>=2.0         # tested: 3.0.6
+numpy>=1.24         # tested: 2.5.4
+scipy>=1.10         # tested: 1.18.1 (scikit-learn dependency; tests/synthetic.py uses scipy.signal)
+pytest>=7           # tests only; tested: 9.2.0
