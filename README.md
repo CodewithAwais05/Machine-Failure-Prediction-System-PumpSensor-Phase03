@@ -1,468 +1,339 @@
-# PumpSensor – Predictive Maintenance & Machine Failure Prediction System
+# 🏭 PumpSensor
 
+### Predictive Maintenance & Machine Failure Prediction System
 
-## Overview
+**Phase 03 · Advanced Machine Learning & PyTorch Deep Learning**
 
-**PumpSensor** is an end-to-end Predictive Maintenance and Machine Failure Prediction System developed to analyze industrial pump sensor measurements, identify potential failure patterns, and predict machine breakdowns before they occur.
+An end-to-end industrial predictive maintenance platform built with ETL, Scikit-learn, and PyTorch (CNN & LSTM), delivered through an interactive Streamlit dashboard.
 
-The platform transforms raw industrial sensor data into meaningful insights through a structured data engineering and artificial intelligence workflow.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-API-000000?style=for-the-badge&logo=flask&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-It combines data preprocessing, exploratory data analysis, classical machine learning, and deep learning to build an integrated predictive maintenance solution.
-
-The project is developed in three progressive phases:
-
-- **Phase 01 – Data Engineering:** ETL, EDA, data cleaning, and preprocessing.
-- **Phase 02 – Machine Learning:** Scikit-learn algorithms, model training, evaluation, and predictions.
-- **Phase 03 – Advanced ML & Deep Learning:** Machine learning integration and PyTorch-based neural networks, including CNN and LSTM architectures.
-
-The objective is to demonstrate the complete journey from raw industrial data to intelligent machine failure prediction.
+**Quick links:** [Overview](#-overview) · [Features](#-key-features) · [Dataset](#-dataset) · [Architecture](#-system-architecture) · [Getting Started](#-getting-started) · [Evaluation](#-model-evaluation) · [Author](#-author)
 
 ---
 
-## Project Evolution – Three Development Phases
+## 📌 Overview
 
-\<details>
-\<summary>\<strong>Phase 01 – ETL, EDA & Data Preprocessing\</strong>\</summary>
+**PumpSensor** analyzes industrial pump sensor measurements, identifies failure patterns, and predicts machine breakdowns before they occur.
 
-The first phase establishes the data engineering foundation of PumpSensor.
+It turns raw sensor data into actionable predictions through a structured workflow that combines data engineering, exploratory analysis, classical machine learning, and deep learning, all accessible from a single Streamlit dashboard.
 
-Its primary responsibility is to transform raw industrial sensor measurements into clean, structured, and analysis-ready datasets.
+The project is built in three progressive phases. **This repository contains Phase 03.**
 
-**Key Features:**
-
-- Data extraction from the original dataset.
-- Data validation and inspection.
-- Exploratory Data Analysis (EDA).
-- Missing-value identification and handling.
-- Duplicate detection and removal where appropriate.
-- Data cleaning.
-- Data preprocessing and transformation.
-- Sensor distribution analysis.
-- Statistical analysis.
-- Correlation analysis.
-- Data visualization.
-- Preparation of processed datasets for machine learning.
-
-**Main Technologies:**
-
-Python, Pandas, NumPy, Matplotlib, Seaborn.
-
-\</details>
-
-\<details>
-\<summary>\<strong>Phase 02 – Scikit-learn Machine Learning\</strong>\</summary>
-
-The second phase introduces classical machine learning to the processed sensor data.
-
-It focuses on developing predictive models, training different algorithms, evaluating their performance, and generating machine failure predictions.
-
-**Key Features:**
-
-- Machine learning data preparation.
-- Feature engineering.
-- Training and testing datasets.
-- Classical ML model implementation.
-- Model training and comparison.
-- Hyperparameter optimization where implemented.
-- Model evaluation.
-- Classification metrics.
-- Model persistence.
-- Failure prediction.
-- Manual and batch prediction workflows.
-
-**Main Technologies:**
-
-Python, Pandas, NumPy, Scikit-learn, Joblib.
-
-\</details>
-
-\<details>
-\<summary>\<strong>Phase 03 – Advanced Machine Learning & PyTorch Deep Learning\</strong>\</summary>
-
-The third phase extends the existing predictive maintenance platform by introducing advanced machine learning and deep learning techniques.
-
-It combines traditional ML approaches with PyTorch-based neural network architectures to explore different approaches to industrial machine failure prediction.
-
-**Key Features:**
-
-- Integration of classical machine learning workflows.
-- PyTorch-based deep learning implementation.
-- Neural network architecture development.
-- CNN (Convolutional Neural Network).
-- LSTM (Long Short-Term Memory).
-- KNN (K-Nearest Neighbors) machine learning approach.
-- Model training and evaluation.
-- Training and validation monitoring.
-- Model comparison.
-- Model persistence and loading.
-- Deep learning-based predictions.
-- Integration with the existing Streamlit dashboard.
-
-**Model Categories:**
-
-| Model | Category                   | Main Purpose                                       |
-| ----- | -------------------------- | -------------------------------------------------- |
-| KNN   | Classical Machine Learning | Classification based on neighboring observations   |
-| CNN   | Deep Learning              | Learning patterns through convolutional operations |
-| LSTM  | Deep Learning              | Learning sequential and temporal dependencies      |
-
-**Main Technologies:**
-
-Python, PyTorch, Scikit-learn, NumPy, Pandas, Streamlit.
-
-\</details>
+| Phase | Focus | Scope |
+| :---: | ----- | ----- |
+| **01** | Data Engineering | ETL, EDA, data cleaning, preprocessing |
+| **02** | Machine Learning | Scikit-learn training, evaluation, prediction |
+| **03** | Advanced ML & Deep Learning | KNN, PyTorch CNN and LSTM, model comparison |
 
 ---
 
-## Key Features
+## 🧭 Development Phases
 
-### 1. Data Engineering & Processing
+### Phase 01 – ETL, EDA & Data Preprocessing
 
-- Structured ETL workflow.
-- Raw sensor data extraction.
-- Data cleaning and validation.
-- Missing-value handling.
-- Data transformation.
-- Feature preparation.
-- Processed dataset generation.
+Establishes the data engineering foundation by transforming raw sensor measurements into clean, structured, analysis-ready datasets.
 
-### 2. Exploratory Data Analysis
+- Data extraction, validation, and inspection
+- Missing-value identification and handling
+- Duplicate detection and removal
+- Data cleaning and transformation
+- Sensor distribution, statistical, and correlation analysis
+- Data visualization
+- Processed dataset preparation for machine learning
 
-- Sensor distribution analysis.
-- Missing-value visualization.
-- Statistical summaries.
-- Correlation analysis.
-- Machine operational status analysis.
-- Data visualization and pattern identification.
+**Technologies:** Python, Pandas, NumPy, Matplotlib, Seaborn
 
-### 3. Classical Machine Learning
+### Phase 02 – Scikit-learn Machine Learning
 
-- Scikit-learn integration.
-- Multiple classification algorithms.
-- Model training and comparison.
-- Model evaluation.
-- Feature preprocessing.
-- Prediction on unseen observations.
-- Trained model persistence.
+Applies classical machine learning to the processed data to train, evaluate, and compare predictive models.
 
-### 4. PyTorch Deep Learning
+- Machine learning data preparation and feature engineering
+- Train/test dataset creation
+- Model training and comparison
+- Hyperparameter optimization (where implemented)
+- Classification metrics and model evaluation
+- Model persistence
+- Manual and batch failure prediction
 
-- Neural network development.
-- CNN architecture.
-- LSTM architecture.
-- Configurable training workflows.
-- Training and validation.
-- Loss monitoring.
-- Model evaluation.
-- Model saving and loading.
-- Deep learning predictions.
+**Technologies:** Python, Pandas, NumPy, Scikit-learn, Joblib
 
-### 5. KNN Machine Learning
+### Phase 03 – Advanced ML & PyTorch Deep Learning
 
-K-Nearest Neighbors provides an additional classical machine learning approach for comparing predictions based on the similarity of sensor observations.
+Extends the platform with neural networks and a KNN baseline to explore different approaches to failure prediction.
 
-### 6. Flask API & Data Integration
+- PyTorch neural network development
+- Training and validation monitoring
+- Model comparison, persistence, and loading
+- Deep learning predictions integrated into the Streamlit dashboard
 
-The backend API supports communication with the sensor data storage layer.
+| Model | Category | Purpose |
+| ----- | -------- | ------- |
+| **KNN** | Classical ML | Classification based on neighboring observations |
+| **CNN** | Deep Learning | Learning patterns through convolutional operations |
+| **LSTM** | Deep Learning | Learning sequential and temporal dependencies |
 
-Depending on the configured endpoints, its capabilities include:
-
-- API key authentication.
-- Latest sensor data retrieval.
-- Random sensor data retrieval.
-- Time-range data retrieval.
-- Partition-based data access.
-- Dataset statistics.
-
-### 7. Parquet Storage
-
-- Column-oriented data storage.
-- Efficient analytical data access.
-- Partition-based organization.
-- Reduced unnecessary data loading.
-
-### 8. Interactive Streamlit Dashboard
-
-A centralized interface for interacting with the complete predictive maintenance system.
-
-The application provides access to:
-
-- Run Pipeline.
-- Train / Compare Models.
-- Deep Learning / Phase 03.
-- Run History.
-- Manual Prediction.
+**Technologies:** Python, PyTorch, Scikit-learn, NumPy, Pandas, Streamlit
 
 ---
 
-## Technology Stack
+## ✨ Key Features
 
-| Category                   | Technologies        |
-| -------------------------- | ------------------- |
-| Programming Language       | Python              |
-| Data Engineering           | ETL                 |
-| Data Processing            | Pandas, NumPy       |
-| Data Visualization         | Matplotlib, Seaborn |
-| Classical Machine Learning | Scikit-learn        |
-| Deep Learning Framework    | PyTorch             |
-| Neural Networks            | CNN, LSTM           |
-| Classification Algorithm   | KNN                 |
-| Backend API                | Flask               |
-| Data Storage               | Parquet             |
-| Dashboard                  | Streamlit           |
-| Model Persistence          | Joblib, PyTorch     |
-| Version Control            | Git, GitHub         |
+| Area | Highlights |
+| ---- | ---------- |
+| **Data Engineering** | Structured ETL workflow: extraction, cleaning, validation, transformation, processed dataset generation |
+| **Exploratory Analysis** | Sensor distributions, missing-value visualization, statistical summaries, correlations, machine status analysis |
+| **Classical ML** | Multiple Scikit-learn classifiers with training, comparison, evaluation, and model persistence |
+| **Deep Learning** | PyTorch CNN and LSTM with configurable training, loss monitoring, evaluation, and model saving/loading |
+| **KNN Baseline** | Similarity-based approach for comparing predictions against other models |
+| **Flask API** | Backend access to the sensor data layer: API key authentication, latest/random/time-range retrieval, partition-based access, dataset statistics (depending on configured endpoints) |
+| **Parquet Storage** | Column-oriented, partitioned storage for efficient analytical access |
+| **Streamlit Dashboard** | One interface for pipelines, model training, deep learning, run history, and manual prediction |
 
 ---
 
-## Dataset
+## 🛠️ Technology Stack
 
-The project uses the **Pump Sensor Data** dataset.
-
-**Dataset Source:** [Pump Sensor Data – Kaggle](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data)
-
-The dataset contains industrial pump sensor readings collected over time.
-
-### Dataset Characteristics
-
-- Approximately 220,320 observations.
-- 52 sensor measurement columns.
-- Timestamp information.
-- Machine operational status.
-- Multiple operational states:
-  - `NORMAL`
-  - `RECOVERING`
-  - `BROKEN`
-
-### Prediction Objective
-
-The primary objective is to identify patterns in sensor measurements that indicate potential machine breakdowns.
-
-The system uses an early-warning prediction approach to support proactive maintenance decisions.
-
-The prediction task involves highly imbalanced industrial data, making appropriate preprocessing, validation, and evaluation essential.
+| Category | Technologies |
+| -------- | ------------ |
+| Language | Python |
+| Data Engineering | ETL |
+| Data Processing | Pandas, NumPy |
+| Visualization | Matplotlib, Seaborn |
+| Classical ML | Scikit-learn (including KNN) |
+| Deep Learning | PyTorch (CNN, LSTM) |
+| Backend API | Flask |
+| Data Storage | Parquet |
+| Dashboard | Streamlit |
+| Model Persistence | Joblib, PyTorch |
+| Testing | Pytest |
+| Version Control | Git, GitHub |
 
 ---
 
-## System Architecture
+## 📊 Dataset
+
+The project uses the **[Pump Sensor Data](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data)** dataset from Kaggle.
+
+| Property | Details |
+| -------- | ------- |
+| Observations | ~220,320 |
+| Sensor columns | 52 |
+| Other fields | Timestamp, machine operational status |
+| Status classes | `NORMAL`, `RECOVERING`, `BROKEN` |
+
+**Prediction objective:** Identify patterns in sensor readings that indicate impending breakdowns, supporting an early-warning approach to proactive maintenance. The data is highly imbalanced, so preprocessing, validation, and metric selection are critical.
+
+---
+
+## 🏗️ System Architecture
 
 ```text
-                  PUMPSENSOR PLATFORM
-                          |
-                          v
                     RAW DATASET
-                          |
-                          v
-              PHASE 01: DATA ENGINEERING
-                          |
-                  +-------+-------+
-                  |               |
-                  v               v
-                 ETL             EDA
-                  |               |
-                  +-------+-------+
-                          |
-                          v
-                CLEANED & PROCESSED DATA
-                          |
-                          v
-              PHASE 02: MACHINE LEARNING
-                          |
-                   SCIKIT-LEARN
-                          |
-                  MODEL TRAINING
-                          |
-                  MODEL EVALUATION
-                          |
-                     PREDICTION
-                          |
-                          v
-            PHASE 03: ADVANCED ML & DL
-                          |
-               +----------+----------+
-               |          |          |
-               v          v          v
-              KNN         CNN       LSTM
-               |          |          |
-               |       PYTORCH       |
-               |          |          |
-               +----------+----------+
-                          |
-                          v
+                         │
+                         ▼
+          ┌─────────────────────────────┐
+          │  PHASE 01: DATA ENGINEERING │
+          │        ETL  ·  EDA          │
+          └──────────────┬──────────────┘
+                         ▼
+              CLEANED & PROCESSED DATA
+                         │
+                         ▼
+          ┌─────────────────────────────┐
+          │  PHASE 02: MACHINE LEARNING │
+          │  Scikit-learn training,     │
+          │  evaluation, prediction     │
+          └──────────────┬──────────────┘
+                         ▼
+          ┌─────────────────────────────┐
+          │  PHASE 03: ADVANCED ML & DL │
+          │     KNN  ·  CNN  ·  LSTM    │
+          └──────────────┬──────────────┘
+                         ▼
                   MODEL COMPARISON
-                          |
-                          v
-                      PREDICTION
-                          |
-                          v
+                         │
+                         ▼
+                    PREDICTION
+                         │
+                         ▼
                 STREAMLIT DASHBOARD
 ```
 
 ---
 
-## Installation & Setup
+## 📁 Project Structure
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/CodewithAwais05/YOUR-PHASE03-REPOSITORY.git
-
-cd YOUR-PHASE03-REPOSITORY
+```text
+Machine-Failure-Prediction-System-PumpSensor-Phase03/
+├── Report/                 # Project report
+├── data/raw/               # Raw dataset location
+├── docs/screenshots/       # Dashboard screenshots
+├── src/                    # Source code (pipeline, models, utilities)
+├── tests/                  # Test suite
+├── app.py                  # Streamlit dashboard entry point
+├── pytest.ini              # Pytest configuration
+├── requirements.txt        # Core dependencies
+├── requirements-ml.txt     # Machine learning dependencies
+├── LICENSE                 # MIT License
+└── README.md
 ```
 
-Replace the repository placeholder with your actual GitHub repository name.
+---
 
-### 2. Create a Virtual Environment
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Python 3.12
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor-Phase03.git
+cd Machine-Failure-Prediction-System-PumpSensor-Phase03
+```
+
+### 2. Create and activate a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate on Windows:
+| Shell | Activation command |
+| ----- | ------------------ |
+| Windows (CMD / PowerShell) | `venv\Scripts\activate` |
+| Git Bash | `source venv/Scripts/activate` |
+| macOS / Linux | `source venv/bin/activate` |
 
-```bash
-venv\Scripts\activate
-```
-
-For Git Bash:
-
-```bash
-source venv/Scripts/activate
-```
-
-### 3. Install Dependencies
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
+pip install -r requirements-ml.txt
 ```
 
-### 4. Configure Environment Variables
+### 4. Configure environment variables
 
-Create a `.env` file if required by your project configuration.
+Create a `.env` file in the project root if your configuration requires it:
 
 ```env
 PUMPSENSOR_API_KEY=your_api_key_here
 ```
 
-Keep your API credentials private and ensure `.env` is excluded from Git commits.
+> [!IMPORTANT]
+> Keep credentials private and make sure `.env` is listed in `.gitignore`.
 
-### 5. Download the Dataset
+### 5. Download the dataset
 
-Download the original dataset from:
+Download the data from [Kaggle](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data) and place it in `data/raw/`.
 
-[Pump Sensor Data – Kaggle](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data)
-
-Place the dataset in the directory specified by the project configuration.
-
-### 6. Launch the Application
+### 6. Launch the application
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL displayed in your terminal.
+Open the local URL shown in your terminal.
+
+### 7. Run the tests (optional)
+
+```bash
+pytest
+```
 
 ---
 
-## Application Modules
+## 🖥️ Application Modules
 
-| Module                   | Description                                                  |
-| ------------------------ | ------------------------------------------------------------ |
-| Run Pipeline             | Executes data processing and analysis workflows              |
-| Train / Compare Models   | Trains and evaluates classical ML models                     |
-| Deep Learning / Phase 03 | Runs PyTorch neural network workflows                        |
-| Run History              | Provides access to execution history                         |
-| Manual Prediction        | Generates predictions from manually supplied sensor readings |
-
----
-
-## Model Evaluation
-
-Model performance is evaluated using appropriate classification metrics.
-
-| Metric          | Description                                |
-| --------------- | ------------------------------------------ |
-| Accuracy        | Overall classification correctness         |
-| Precision       | Reliability of positive predictions        |
-| Recall          | Ability to identify actual breakdown cases |
-| F1-score        | Balance between precision and recall       |
-| ROC-AUC         | Classification ranking performance         |
-| PR-AUC          | Performance under class imbalance          |
-| Training Loss   | Neural network training optimization       |
-| Validation Loss | Model performance on validation data       |
-
-Because machine breakdowns are rare, accuracy alone is not sufficient to evaluate predictive performance.
-
-Precision, Recall, F1-score, and PR-AUC are particularly important for understanding the practical usefulness of a predictive maintenance model.
+| Module | Description |
+| ------ | ----------- |
+| **Run Pipeline** | Executes data processing and analysis workflows |
+| **Train / Compare Models** | Trains and evaluates classical ML models |
+| **Deep Learning / Phase 03** | Runs PyTorch neural network workflows |
+| **Run History** | Provides access to past executions |
+| **Manual Prediction** | Generates predictions from manually entered sensor readings |
 
 ---
 
-## Engineering Considerations
+## 📈 Model Evaluation
 
-**Class Imbalance:** Actual breakdown observations are rare, requiring careful model evaluation and threshold selection.
+| Metric | What it measures |
+| ------ | ---------------- |
+| Accuracy | Overall classification correctness |
+| Precision | Reliability of positive predictions |
+| Recall | Ability to catch actual breakdowns |
+| F1-score | Balance between precision and recall |
+| ROC-AUC | Ranking performance across thresholds |
+| PR-AUC | Performance under class imbalance |
+| Training / Validation Loss | Neural network optimization and generalization |
 
-**Temporal Dependencies:** Sensor readings are time-dependent. Appropriate chronological splitting and preprocessing are important to avoid data leakage.
-
-**Model Generalization:** Training performance should be compared with validation and testing performance.
-
-**Computational Requirements:** PyTorch training supports CPU execution, while training time depends on model architecture, dataset size, and available hardware.
-
-**Prediction Reliability:** A predictive maintenance system should consider the consequences of missed failures and false alarms.
-
----
-
-## Future Development
-
-Potential improvements include:
-
-- More advanced time-series architectures.
-- Additional deep learning models.
-- Hyperparameter optimization.
-- Model explainability.
-- Real-time industrial sensor integration.
-- Automated model retraining.
-- Model monitoring.
-- Production deployment.
-- Improved predictive maintenance strategies.
+> [!NOTE]
+> Because breakdowns are rare, accuracy alone is misleading. Precision, recall, F1-score, and PR-AUC give a more realistic picture of a model's practical value.
 
 ---
 
-## Learning Outcomes & Project Objectives
+## ⚙️ Engineering Considerations
 
-PumpSensor demonstrates practical implementation of:
-
-- ETL and data engineering.
-- Exploratory Data Analysis.
-- Data cleaning and preprocessing.
-- Classical machine learning.
-- Scikit-learn model development.
-- Neural network development.
-- PyTorch model training.
-- CNN and LSTM architectures.
-- KNN classification.
-- Model evaluation and comparison.
-- Flask API development.
-- Parquet data storage.
-- Interactive dashboard development.
-- Modular Python application architecture.
-- Git and GitHub version control.
+- **Class imbalance:** Breakdown events are rare, so evaluation and threshold selection need care.
+- **Temporal dependencies:** Sensor readings are time-ordered; use chronological splitting to avoid data leakage.
+- **Generalization:** Compare training performance against validation and test results.
+- **Compute:** PyTorch training runs on CPU; training time depends on architecture, data size, and hardware.
+- **Prediction reliability:** Weigh the cost of missed failures against the cost of false alarms.
 
 ---
 
-## Author
+## 🔭 Future Development
+
+- Advanced time-series architectures
+- Additional deep learning models
+- Hyperparameter optimization
+- Model explainability
+- Real-time industrial sensor integration
+- Automated retraining and model monitoring
+- Production deployment
+
+---
+
+## 🎓 Learning Outcomes
+
+- ETL, data cleaning, and preprocessing
+- Exploratory Data Analysis
+- Classical machine learning with Scikit-learn, including KNN
+- Neural network development with PyTorch (CNN, LSTM)
+- Model evaluation and comparison on imbalanced data
+- Flask API development and Parquet data storage
+- Interactive dashboards with Streamlit
+- Modular Python application design
+- Git and GitHub workflows
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
+
+---
+
+## 👤 Author
 
 **Muhammad Awais Raza**
+AI Engineering Student · Machine Learning & Deep Learning Enthusiast
 
-AI Engineering Student | Machine Learning & Deep Learning Enthusiast
-
-- **GitHub:** [@CodewithAwais05](https://github.com/CodewithAwais05)
-- **LinkedIn:** [codewithawais05](https://www.linkedin.com/in/codewithawais05/)
+[![GitHub](https://img.shields.io/badge/GitHub-CodewithAwais05-181717?style=flat-square&logo=github)](https://github.com/CodewithAwais05)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-codewithawais05-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/codewithawais05/)
 
 ---
 
-## Acknowledgements
+## 🙏 Acknowledgements
 
-- [Pump Sensor Dataset – Kaggle](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data)
+- [Pump Sensor Data – Kaggle](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data)
 - [PyTorch Documentation](https://pytorch.org/docs/stable/index.html)
 - [Scikit-learn Documentation](https://scikit-learn.org/stable/)
 - [Streamlit Documentation](https://docs.streamlit.io/)
@@ -470,10 +341,4 @@ AI Engineering Student | Machine Learning & Deep Learning Enthusiast
 
 ---
 
-\<p align="center">   \<strong>From Raw Industrial Data to Intelligent Predictive Maintenance.\</strong> \</p>
-
-\<p align="center">   Built with Python, Machine Learning, PyTorch, and a passion for Artificial Intelligence. \</p>
-
-\<p align="center">
-&#x20; © 2026 Muhammad Awais Raza
-\</p>
+*From Raw Industrial Data to Intelligent Predictive Maintenance* · © 2026 Muhammad Awais Raza
