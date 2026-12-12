@@ -10,6 +10,13 @@ import os
 from pathlib import Path
 from typing import Any
 
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:
+    pass
+
 DEFAULT_TRACKING_DIR = Path(__file__).resolve().parents[1] / "outputs" / "phase03_mlruns"
 EXPERIMENT_NAME = "PumpSensor-Phase03"
 
