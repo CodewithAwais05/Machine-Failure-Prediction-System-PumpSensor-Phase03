@@ -1,369 +1,222 @@
-# 🏭 PumpSensor
+<div align="center">
 
-### Predictive Maintenance & Machine Failure Prediction System
+# PumpSensor — Advanced Predictive Maintenance & Deep Learning
 
-**Phase 03 · Advanced Machine Learning & PyTorch Deep Learning**
+**Phase 03 · PyTorch Neural Networks · Classical ML Benchmarking · MLflow**
 
-An end-to-end industrial predictive maintenance platform built with ETL, Scikit-learn, and PyTorch (ANN, DNN, CNN & LSTM) with MLflow experiment tracking, delivered through an interactive Streamlit dashboard.
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Scikit-learn](https://img.shields.io/badge/Scikit--learn-Machine%20Learning-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![MLflow](https://img.shields.io/badge/MLflow-Experiment%20Tracking-0194E2?logo=mlflow&logoColor=white)](https://mlflow.org/)
+[![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-API-000000?style=for-the-badge&logo=flask&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+[**Open Phase-03 Live Dashboard**](https://machine-failure-prediction-system-pumpsensor-phase03.streamlit.app/) · [Phase-01](https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor) · [Phase-02](https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor-Phase02)
 
-**Quick links:** [Overview](#-overview) · [Features](#-key-features) · [Dataset](#-dataset) · [Architecture](#-system-architecture) · [Getting Started](#-getting-started) · [Evaluation](#-model-evaluation) · [Professor Viva Guide](docs/PROFESSOR_VIVA_GUIDE.md) · [Author](#-author)
+</div>
 
----
+## Overview
 
-## 📌 Overview
+PumpSensor Phase 03 extends the industrial pump predictive-maintenance project with advanced machine-learning experiments and PyTorch-based neural networks. It builds on the processed sensor data and early-warning target established in the earlier phases, and provides a Streamlit interface for training, comparing and evaluating different model architectures.
 
-**PumpSensor** analyzes industrial pump sensor measurements, identifies failure patterns, and predicts machine breakdowns before they occur.
+The Phase-03 workflow is CPU-first and includes MLflow experiment tracking. It compares neural-network approaches with a K-Nearest Neighbors (KNN) benchmark.
 
-It turns raw sensor data into actionable predictions through a structured workflow that combines data engineering, exploratory analysis, classical machine learning, and deep learning, all accessible from a single Streamlit dashboard.
+## Phase 03 objectives
 
-The project is built in three progressive phases. **This repository contains Phase 03.**
+- Extend the existing predictive-maintenance workflow with deep learning.
+- Train and evaluate multiple neural-network architectures using PyTorch.
+- Compare neural approaches with a classical KNN baseline.
+- Use chronological, event-based validation to respect time-dependent sensor data.
+- Tune model configurations using validation data.
+- Monitor training and evaluation metrics.
+- Track experiments and model artifacts with MLflow.
+- Integrate model training, comparison and inference into the Streamlit dashboard.
 
-| Phase | Focus | Scope |
-| :---: | ----- | ----- |
-| **01** | Data Engineering | ETL, EDA, data cleaning, preprocessing |
-| **02** | Machine Learning | Scikit-learn training, evaluation, prediction |
-| **03** | Advanced ML & Deep Learning | KNN, PyTorch ANN/DNN/CNN/LSTM, validation-based hyperparameter tuning, MLflow tracking |
+## Models and architectures
 
----
+The Phase-03 model selector provides five model choices:
 
-## 🧭 Development Phases
+| Model | Category | Description |
+|---|---|---|
+| **ANN** | Deep Learning | Feed-forward Artificial Neural Network |
+| **DNN** | Deep Learning | Deeper feed-forward neural network with multiple hidden layers |
+| **CNN** | Deep Learning | One-dimensional convolutional neural network for sensor-feature patterns |
+| **LSTM** | Deep Learning | Long Short-Term Memory network for sequential dependencies |
+| **KNN** | Classical ML | K-Nearest Neighbors benchmark based on nearby observations |
 
-### Phase 01 – ETL, EDA & Data Preprocessing
+**Important:** KNN is a classical machine-learning algorithm, not a neural network. It is included as a comparative baseline alongside the PyTorch architectures.
 
-Establishes the data engineering foundation by transforming raw sensor measurements into clean, structured, analysis-ready datasets.
+The dashboard displays an architecture diagram corresponding to the selected model, helping users understand the structure being trained.
 
-- Data extraction, validation, and inspection
-- Missing-value identification and handling
-- Duplicate detection and removal
-- Data cleaning and transformation
-- Sensor distribution, statistical, and correlation analysis
-- Data visualization
-- Processed dataset preparation for machine learning
+## System workflow
 
-**Technologies:** Python, Pandas, NumPy, Matplotlib, Seaborn
+```text
+Phase-02 processed sensor dataset
+              |
+              v
+Feature and target preparation
+              |
+              v
+Chronological / event-based split
+              |
+              v
+Select model architecture
+       _______|________________________
+      |       |       |       |        |
+      ANN     DNN     CNN     LSTM     KNN
+      |       |       |       |        |
+      |       PyTorch training          |
+      |       and validation            |
+      |_________________________________|
+              |
+              v
+Model comparison on held-out test data
+              |
+              v
+Metrics, curves and confusion matrix
+              |
+              v
+MLflow experiment and artifact tracking
+              |
+              v
+Saved model + Streamlit inference interface
+```
 
-### Phase 02 – Scikit-learn Machine Learning
+## Data and prediction objective
 
-Applies classical machine learning to the processed data to train, evaluate, and compare predictive models.
+The project uses the [Pump Sensor Data dataset](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data), containing time-stamped industrial pump measurements and machine operating states.
 
-- Machine learning data preparation and feature engineering
-- Train/test dataset creation
-- Model training and comparison
-- Hyperparameter optimization (where implemented)
-- Classification metrics and model evaluation
-- Model persistence
-- Manual and batch failure prediction
+Phase 03 uses the processed training data and 24-hour early-warning target from the Phase-02 workflow. The interface reports the target horizon and chronological test period for the prepared dataset.
 
-**Technologies:** Python, Pandas, NumPy, Scikit-learn, Joblib
+The dataset is highly imbalanced and contains relatively few breakdown events. Precision-recall performance, recall, precision and confusion matrices are therefore important when comparing models.
 
-### Phase 03 – Advanced ML & PyTorch Deep Learning
+## Training and evaluation
 
-Extends the platform with neural networks and a KNN baseline to explore different approaches to failure prediction.
+The Phase-03 interface allows the user to select an architecture and configure supported training parameters, including hidden units, layer count, maximum epochs, batch size and learning rate.
 
-- PyTorch neural network development
-- Training and validation monitoring
-- Validation-based hyperparameter search and model comparison
-- MLflow experiment tracking, artifact logging, and logged-model loading
-- Deep learning predictions integrated into the Streamlit dashboard
+The model comparison view reports metrics such as:
 
-| Model | Category | Purpose |
-| ----- | -------- | ------- |
-| **ANN** | Deep Learning | Feed-forward artificial neural network |
-| **DNN** | Deep Learning | Deeper feed-forward neural network |
-| **KNN** | Classical ML | Classification based on neighboring observations |
-| **CNN** | Deep Learning | Learning patterns through convolutional operations |
-| **LSTM** | Deep Learning | Learning sequential and temporal dependencies |
+- PR-AUC
+- ROC-AUC
+- Precision
+- Recall
+- F1-score
+- Accuracy
+- Confusion matrix
+- Training and inference time
 
-**Technologies:** Python, PyTorch, Scikit-learn, MLflow, NumPy, Pandas, Streamlit
+ROC and precision-recall curves are available where the evaluation data supports them. Models are compared on the same chronological test partition for a given run.
 
----
+## MLflow experiment tracking
 
-## ✨ Key Features
+MLflow is included for experiment tracking and model lifecycle support. It can be used to organize model runs and record relevant parameters, metrics and artifacts.
 
-| Area | Highlights |
-| ---- | ---------- |
-| **Data Engineering** | Structured ETL workflow: extraction, cleaning, validation, transformation, processed dataset generation |
-| **Exploratory Analysis** | Sensor distributions, missing-value visualization, statistical summaries, correlations, machine status analysis |
-| **Classical ML** | Multiple Scikit-learn classifiers with training, comparison, evaluation, and model persistence |
-| **Deep Learning** | PyTorch ANN, DNN, CNN and LSTM with validation-based tuning, loss monitoring, evaluation, and model saving/loading |
-| **KNN Baseline** | Similarity-based approach for comparing predictions against other models |
-| **Flask API** | Backend access to the sensor data layer: API key authentication, latest/random/time-range retrieval, partition-based access, dataset statistics (depending on configured endpoints) |
-| **Parquet Storage** | Column-oriented, partitioned storage for efficient analytical access |
-| **Streamlit Dashboard** | One interface for pipelines, model training, deep learning, run history, and manual prediction |
+Configure the tracking URI and any required authentication values for your MLflow tracking server in the runtime environment. Do not place credentials directly in source code or commit them to GitHub.
 
----
+## Streamlit dashboard
 
-## 🛠️ Technology Stack
+Phase 03 is presented through the PumpSensor Streamlit application. Its deep-learning view includes:
 
-| Category | Technologies |
-| -------- | ------------ |
+- Model architecture selection (ANN, DNN, CNN, LSTM and KNN).
+- Model-specific architecture diagrams.
+- Training configuration controls.
+- Training and validation monitoring.
+- Held-out model comparison.
+- ROC and precision-recall visualizations.
+- Confusion-matrix reporting.
+- Saved-model prediction support.
+
+The dashboard also retains the broader predictive-maintenance workflow, including pipeline execution, run history, classical model training and prediction pages.
+
+## Technology stack
+
+| Area | Tools |
+|---|---|
 | Language | Python |
-| Data Engineering | ETL |
-| Data Processing | Pandas, NumPy |
-| Visualization | Matplotlib, Seaborn |
-| Classical ML | Scikit-learn (including KNN) |
-| Deep Learning | PyTorch (ANN, DNN, CNN, LSTM) |
-| Experiment Tracking | MLflow |
-| Backend API | Flask |
-| Data Storage | Parquet |
+| Data processing | Pandas, NumPy, SciPy |
+| Classical machine learning | Scikit-learn, KNN |
+| Deep learning | PyTorch |
+| Experiment tracking | MLflow |
+| API | Flask |
+| Data storage | Parquet, PyArrow |
+| Visualization | Matplotlib |
 | Dashboard | Streamlit |
-| Model Persistence / Experiment Tracking | Joblib, PyTorch, MLflow |
-| Testing | Pytest |
-| Version Control | Git, GitHub |
+| Model persistence | Joblib, PyTorch, MLflow |
 
----
+## Getting started
 
-## 📊 Dataset
+### Requirements
 
-The project uses the **[Pump Sensor Data](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data)** dataset from Kaggle.
-
-| Property | Details |
-| -------- | ------- |
-| Observations | ~220,320 |
-| Sensor columns | 52 |
-| Other fields | Timestamp, machine operational status |
-| Status classes | `NORMAL`, `RECOVERING`, `BROKEN` |
-
-**Prediction objective:** Identify patterns in sensor readings that indicate impending breakdowns, supporting an early-warning approach to proactive maintenance. The data is highly imbalanced, so preprocessing, validation, and metric selection are critical.
-
----
-
-## 🏗️ System Architecture
-
-```text
-                    RAW DATASET
-                         │
-                         ▼
-          ┌─────────────────────────────┐
-          │  PHASE 01: DATA ENGINEERING │
-          │        ETL  ·  EDA          │
-          └──────────────┬──────────────┘
-                         ▼
-              CLEANED & PROCESSED DATA
-                         │
-                         ▼
-          ┌─────────────────────────────┐
-          │  PHASE 02: MACHINE LEARNING │
-          │  Scikit-learn training,     │
-          │  evaluation, prediction     │
-          └──────────────┬──────────────┘
-                         ▼
-          ┌─────────────────────────────┐
-          │  PHASE 03: ADVANCED ML & DL │
-          │     KNN  ·  CNN  ·  LSTM    │
-          └──────────────┬──────────────┘
-                         ▼
-                  MODEL COMPARISON
-                         │
-                         ▼
-                    PREDICTION
-                         │
-                         ▼
-                STREAMLIT DASHBOARD
-```
-
----
-
-## 📁 Project Structure
-
-```text
-Machine-Failure-Prediction-System-PumpSensor-Phase03/
-├── Report/                 # Project report
-├── data/raw/               # Raw dataset location
-├── docs/screenshots/       # Dashboard screenshots
-├── src/                    # Source code (pipeline, models, utilities)
-├── tests/                  # Test suite
-├── app.py                  # Streamlit dashboard entry point
-├── pytest.ini              # Pytest configuration
-├── requirements.txt        # Core dependencies
-├── requirements-ml.txt     # Machine learning dependencies
-├── LICENSE                 # MIT License
-└── README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Python 3.12
+- Python version supported by the repository runtime
 - Git
+- Access to the configured sensor-data API and processed training data
 
-### 1. Clone the repository
+The requirements file installs a CPU-only PyTorch wheel to avoid downloading CUDA libraries in the Streamlit deployment environment.
+
+### Installation
 
 ```bash
 git clone https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor-Phase03.git
 cd Machine-Failure-Prediction-System-PumpSensor-Phase03
+
+python -m venv .venv
 ```
 
-### 2. Create and activate a virtual environment
+Activate the environment:
 
+**Windows**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
 ```bash
-python -m venv venv
+source .venv/bin/activate
 ```
 
-| Shell | Activation command |
-| ----- | ------------------ |
-| Windows (CMD / PowerShell) | `venv\Scripts\activate` |
-| Git Bash | `source venv/Scripts/activate` |
-| macOS / Linux | `source venv/bin/activate` |
-
-### 3. Install dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
-pip install -r requirements-ml.txt
 ```
 
-### 4. Configure environment variables
+### Configure environment
 
-Create a `.env` file in the project root if your configuration requires it:
+The application loads local environment variables and can read supported values from Streamlit Secrets. Configure the values required by your API and MLflow setup, such as:
 
 ```env
-PUMPSENSOR_API_KEY=your_api_key_here
+PUMPSENSOR_API_KEY=replace_with_your_own_secret
+PUMPSENSOR_API_URL=http://127.0.0.1:5000
+MLFLOW_TRACKING_URI=your_mlflow_tracking_uri
 ```
 
-> [!IMPORTANT]
-> Keep credentials private and make sure `.env` is listed in `.gitignore`.
+Only set MLflow username/password variables if your tracking server requires authentication. Never commit API keys, access tokens or passwords to GitHub.
 
-### 5. Download the dataset
-
-Download the data from [Kaggle](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data) and place it in `data/raw/`.
-
-### 6. Launch the application
+### Run locally
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL shown in your terminal.
+For local use, ensure the configured API and processed Phase-02 training data are available. For Streamlit Community Cloud, configure the required secrets and ensure the remote data/API dependencies are accessible from the deployed app.
 
-### 7. Run the tests (optional)
+## Three-phase project structure
 
-```bash
-pytest
-```
+| Phase | Responsibility | Repository |
+|---|---|---|
+| **01** | API extraction, ETL, data validation, preprocessing and EDA | [Phase-01 repository](https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor) |
+| **02** | Scikit-learn model training, validation, evaluation and prediction | [Phase-02 repository](https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor-Phase02) |
+| **03 — This repository** | PyTorch ANN, DNN, CNN, LSTM and KNN benchmarking with MLflow | Current repository |
 
----
+## Limitations and responsible use
 
-## 🖥️ Application Modules
+- The number of breakdown events is small relative to normal observations, which can make model metrics sensitive to the chronological split.
+- Deep-learning models require careful tuning and should be compared against simpler baselines.
+- KNN is a classical ML comparator; it should not be described as a neural-network architecture.
+- CPU training may take longer than GPU training, depending on model configuration and dataset size.
+- Predictions are estimates and should support—not replace—engineering inspection and maintenance decisions.
 
-| Module | Description |
-| ------ | ----------- |
-| **Run Pipeline** | Executes data processing and analysis workflows |
-| **Train / Compare Models** | Trains and evaluates classical ML models |
-| **Deep Learning / Phase 03** | Runs PyTorch neural network workflows and validation-based tuning |
-| **MLflow experiment tracking** | Compares tuning/final runs, parameters, metrics, artifacts, and reloads a logged model for prediction |
-| **Run History** | Provides access to past executions |
-| **Manual Prediction** | Generates predictions from manually entered sensor readings |
+## Author and academic context
 
----
+Developed as part of an Artificial Intelligence academic project by **Team NEXORA**.
 
-
-### MLflow experiment tracking
-
-Phase 03 logs validation-only tuning trials and final model runs to the `PumpSensor-Phase03` MLflow experiment. Model weights/estimators, preprocessing artifacts, metadata, and metrics are logged together.
-
-Local MLflow UI:
-
-```bash
-mlflow ui --backend-store-uri outputs/phase03_mlruns --host 127.0.0.1 --port 5000
-```
-
-For persistent Streamlit Cloud experiment history, configure a remote tracking server using `MLFLOW_TRACKING_URI` and the required authentication variables in Streamlit Secrets. The default local file store is not persistent across Streamlit Cloud restarts.
-
-To download a logged final model and make a live sample prediction, run `python -m scripts.phase03_mlflow_demo` (or pass `--run-id <id>`).
-
-
-## Professor Viva Guide
-
-See [docs/PROFESSOR_VIVA_GUIDE.md](docs/PROFESSOR_VIVA_GUIDE.md) for the professor's Phase 03 PyTorch + MLflow rubric, implementation walkthrough, and live demonstration checklist.
-
-## 📈 Model Evaluation
-
-| Metric | What it measures |
-| ------ | ---------------- |
-| Accuracy | Overall classification correctness |
-| Precision | Reliability of positive predictions |
-| Recall | Ability to catch actual breakdowns |
-| F1-score | Balance between precision and recall |
-| ROC-AUC | Ranking performance across thresholds |
-| PR-AUC | Performance under class imbalance |
-| Training / Validation Loss | Neural network optimization and generalization |
-
-> [!NOTE]
-> Because breakdowns are rare, accuracy alone is misleading. Precision, recall, F1-score, and PR-AUC give a more realistic picture of a model's practical value.
-
----
-
-## ⚙️ Engineering Considerations
-
-- **Class imbalance:** Breakdown events are rare, so evaluation and threshold selection need care.
-- **Temporal dependencies:** Sensor readings are time-ordered; use chronological splitting to avoid data leakage.
-- **Generalization:** Compare training performance against validation and test results.
-- **Compute:** PyTorch training runs on CPU; training time depends on architecture, data size, and hardware.
-- **Prediction reliability:** Weigh the cost of missed failures against the cost of false alarms.
-
----
-
-## 🔭 Future Development
-
-- Advanced time-series architectures
-- Additional deep learning models
-- Hyperparameter optimization
-- Model explainability
-- Real-time industrial sensor integration
-- Automated retraining and model monitoring
-- Production deployment
-
----
-
-## 🎓 Learning Outcomes
-
-- ETL, data cleaning, and preprocessing
-- Exploratory Data Analysis
-- Classical machine learning with Scikit-learn, including KNN
-- Neural network development with PyTorch (CNN, LSTM)
-- Model evaluation and comparison on imbalanced data
-- Flask API development and Parquet data storage
-- Interactive dashboards with Streamlit
-- Modular Python application design
-- Git and GitHub workflows
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## 👤 Author
-
-**Muhammad Awais Raza**
-AI Engineering Student · Machine Learning & Deep Learning Enthusiast
-
-[![GitHub](https://img.shields.io/badge/GitHub-CodewithAwais05-181717?style=flat-square&logo=github)](https://github.com/CodewithAwais05)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-codewithawais05-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/codewithawais05/)
-
----
-
-## 🙏 Acknowledgements
-
-- [Pump Sensor Data – Kaggle](https://www.kaggle.com/datasets/nphantawee/pump-sensor-data)
-- [PyTorch Documentation](https://pytorch.org/docs/stable/index.html)
-- [Scikit-learn Documentation](https://scikit-learn.org/stable/)
-- [Streamlit Documentation](https://docs.streamlit.io/)
-- [Flask Documentation](https://flask.palletsprojects.com/)
-
----
-
-*From Raw Industrial Data to Intelligent Predictive Maintenance* · © 2026 Muhammad Awais Raza
+**Project:** PumpSensor — Predictive Maintenance and Machine Failure Prediction System.
