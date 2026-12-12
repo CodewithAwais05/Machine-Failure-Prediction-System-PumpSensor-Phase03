@@ -1,23 +1,30 @@
-"""PumpSensor | Phase 02 Streamlit application.
+"""PumpSensor | Phase 03 Predictive Maintenance and Deep Learning application.
 
 Run from the project root:
     python -m streamlit run app.py
 
-Pages (sidebar)
-  Run Pipeline            the next raw Parquet file is extracted through the authenticated
-                          Flask API, then validated, cleaned, engineered and explored
-                          (ETL + EDA). The user never picks a month or a file.
-  Run History             every pipeline / training run (success or failure); history can
-                          be deleted without touching data or models.
-  Train / Compare Models  independent of Run Pipeline: collects enough chronological raw
-                          files through the API, builds the 24 h early-warning target,
-                          trains and compares models and saves the best one.
-  Manual Prediction       form built from the saved model's real feature names.
-  CSV Prediction          batch scoring of an uploaded CSV with the saved model.
-  Model Health / Reports  raw data source health, chosen model, test performance.
+The application brings together the PumpSensor predictive-maintenance workflow
+and a dedicated Phase-03 deep-learning interface.
 
-Nothing here is simulated: health values come from real API responses and the
-saved model files.
+Main dashboard pages include:
+  Run Pipeline            extract and prepare sensor data through the authenticated
+                          API, then run ETL and exploratory data analysis.
+  Run History             inspect previous pipeline and model-training runs.
+  Train / Compare Models  train and compare classical Scikit-learn classifiers.
+  Deep Learning / Phase-03
+                          train and evaluate ANN, DNN, CNN and LSTM architectures,
+                          with KNN available as a classical ML benchmark.
+  Manual Prediction       generate a prediction from manually entered sensor values.
+  CSV Prediction          score multiple sensor records from an uploaded CSV.
+  Model Health / Reports  inspect data-source health, saved models and evaluation
+                          reports.
+
+Phase-03 uses the processed sensor data and early-warning target from the
+PumpSensor workflow. The deep-learning view provides model-specific architecture
+visualizations, configurable training, evaluation metrics and experiment tracking.
+
+Run the application with the dependencies and API/data configuration documented
+in this repository's README.
 """
 
 from __future__ import annotations
