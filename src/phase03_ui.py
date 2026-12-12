@@ -432,7 +432,7 @@ def render_phase03_view() -> None:
             )
 
             best_epoch = (
-                result["history"][-1]["epoch"]
+                min(result["history"], key=lambda row: row["val_loss"])["epoch"]
                 if result.get("history")
                 else "not applicable"
             )
