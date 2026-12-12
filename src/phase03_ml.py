@@ -10,7 +10,7 @@ import json
 import hashlib
 import random
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -35,6 +35,7 @@ from torch.utils.data import DataLoader, Dataset, TensorDataset
 
 from src import config
 from src.ml.data import assert_no_leakage, event_split_index, load_processed
+from src.mlflow_tracking import log_phase03_run, log_phase03_trial
 
 DEVICE = torch.device("cpu")
 PHASE03_DIR = config.BASE_DIR / "outputs" / "phase03_models"
@@ -355,11 +356,18 @@ def _train_knn(cfg: TrainingConfig, data: dict[str, Any]) -> dict[str, Any]:
     (artifact_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     LATEST_FILE.parent.mkdir(parents=True, exist_ok=True)
     LATEST_FILE.write_text(json.dumps({"version": version, "path": str(artifact_dir)}), encoding="utf-8")
+    try:
+        metadata["mlflow"] = log_phase03_run(metadata, artifact_dir, estimator)
+    except Exception as exc:
+        metadata["mlflow"] = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
+    (artifact_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     return metadata
 
 
 def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
-                progress_callback: Callable[[int, int, float, float], None] | None = None) -> dict[str, Any]:
+                progress_callback: Callable[[int, int, float, float], None] | None = None,
+                validation_only: bool = False,
+                tuning_results: dict[str, Any] | None = None) -> dict[str, Any]:
     if cfg.architecture not in ARCHITECTURES:
         raise ValueError(f"architecture must be one of {ARCHITECTURES}")
     if cfg.epochs < 1 or cfg.batch_size < 2 or cfg.hidden_units < 4 or cfg.hidden_layers < 1:
@@ -420,6 +428,23 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
     train_seconds = time.perf_counter() - started
     if best_state is not None:
         model.load_state_dict(best_state)
+
+    best_epoch = (
+        min(history, key=lambda row: row["val_loss"])["epoch"]
+        if history else 0
+    )
+    if validation_only:
+        # Hyperparameter trials stop here: they use only the validation partition.
+        # The held-out test partition is untouched until the selected configuration is retrained.
+        return {
+            "architecture": arch,
+            "config": asdict(cfg),
+            "history": history,
+            "best_validation_loss": float(best_loss),
+            "best_epoch": int(best_epoch),
+            "epochs_completed": len(history),
+        }
+
     common_offset = cfg.sequence_length - 1
     nn_test_bounds = test_bounds if arch in ("CNN", "LSTM") else (test_bounds[0] + common_offset, test_bounds[1])
     y_test, probabilities, inference_seconds = _predict_nn(model, x, y, nn_test_bounds, arch,
@@ -459,11 +484,122 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
                 "config": asdict(cfg), "features": data["features"], "target": config.TARGET,
                 "threshold": 0.5, "device": str(DEVICE), "torch_version": torch.__version__,
                 "dataset": data["details"], "history": history, "metrics": results,
-                "selected_test_metrics": nn_metrics, "artifact_path": str(artifact_dir)}
+                "selected_test_metrics": nn_metrics, "artifact_path": str(artifact_dir),
+                "tuning": tuning_results or {}}
     (artifact_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     LATEST_FILE.parent.mkdir(parents=True, exist_ok=True)
     LATEST_FILE.write_text(json.dumps({"version": version, "path": str(artifact_dir)}), encoding="utf-8")
+    try:
+        metadata["mlflow"] = log_phase03_run(metadata, artifact_dir, model)
+    except Exception as exc:
+        metadata["mlflow"] = {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
+    (artifact_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     return metadata
+
+
+
+def tune_and_train(
+    cfg: TrainingConfig,
+    frame: pd.DataFrame | None = None,
+    progress_callback: Callable[[int, int, float, float], None] | None = None,
+) -> dict[str, Any]:
+    """Run validation-only trials, then fit the selected configuration and test once.
+
+    KNN remains a separately logged classical baseline; neural architectures use
+    three bounded CPU-friendly trials selected by minimum validation loss.
+    """
+    if cfg.architecture == "KNN":
+        return train_model(cfg, frame=frame, progress_callback=progress_callback)
+
+    candidates = [
+        {
+            "hidden_units": max(16, cfg.hidden_units // 2),
+            "learning_rate": cfg.learning_rate,
+            "dropout": cfg.dropout,
+        },
+        {
+            "hidden_units": cfg.hidden_units,
+            "learning_rate": cfg.learning_rate,
+            "dropout": cfg.dropout,
+        },
+        {
+            "hidden_units": min(128, cfg.hidden_units * 2),
+            "learning_rate": cfg.learning_rate / 2.0,
+            "dropout": min(0.5, cfg.dropout + 0.1),
+        },
+    ]
+    unique_candidates = []
+    seen = set()
+    for candidate in candidates:
+        key = (
+            candidate["hidden_units"],
+            candidate["learning_rate"],
+            candidate["dropout"],
+        )
+        if key not in seen:
+            seen.add(key)
+            unique_candidates.append(candidate)
+
+    trial_epochs = min(cfg.epochs, 6)
+    trials = []
+    for trial_number, params in enumerate(unique_candidates, start=1):
+        trial_cfg = replace(
+            cfg,
+            **params,
+            epochs=trial_epochs,
+            patience=min(cfg.patience, 2),
+        )
+        trial = train_model(
+            trial_cfg,
+            frame=frame,
+            validation_only=True,
+        )
+        record = {
+            "trial": trial_number,
+            **params,
+            "epochs": trial["epochs_completed"],
+            "best_epoch": trial["best_epoch"],
+            "validation_loss": trial["best_validation_loss"],
+        }
+        trials.append(record)
+        try:
+            log_phase03_trial(
+                cfg.architecture,
+                trial_number,
+                {**params, "epochs": trial_epochs, "seed": cfg.seed},
+                trial["best_validation_loss"],
+                trial["best_epoch"],
+            )
+        except Exception:
+            # A tracking outage must not discard a valid validation result.
+            pass
+
+    best = min(trials, key=lambda item: item["validation_loss"])
+    selected_params = {
+        "hidden_units": int(best["hidden_units"]),
+        "learning_rate": float(best["learning_rate"]),
+        "dropout": float(best["dropout"]),
+    }
+    tuning = {
+        "selection_metric": "minimum validation loss",
+        "n_trials": len(trials),
+        "trial_epochs": trial_epochs,
+        "search_space": {
+            "hidden_units": sorted({int(item["hidden_units"]) for item in trials}),
+            "learning_rate": sorted({float(item["learning_rate"]) for item in trials}),
+            "dropout": sorted({float(item["dropout"]) for item in trials}),
+        },
+        "trials": trials,
+        "best_params": selected_params,
+    }
+    final_cfg = replace(cfg, **selected_params)
+    result = train_model(
+        final_cfg,
+        frame=frame,
+        progress_callback=progress_callback,
+        tuning_results=tuning,
+    )
+    return result
 
 
 def list_models() -> list[dict[str, Any]]:
