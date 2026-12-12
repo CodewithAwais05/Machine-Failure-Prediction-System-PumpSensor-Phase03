@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src import config
+from src import config, neural_ui, sensor_labels, hero3d
 from src.phase03_ml import (
     ARCHITECTURES,
     PHASE03_DIR,
@@ -224,6 +224,10 @@ def _render_metrics(metadata: dict) -> None:
 
 def render_phase03_view() -> None:
     st.title("Deep learning / Phase-03", anchor=False)
+    from src.theme import PALETTES, DEFAULT_THEME, resolve
+    active_theme = resolve(st.session_state.get("theme_name", DEFAULT_THEME))
+    hero3d.render(palette=PALETTES[active_theme], page="phase03", height=390)
+    neural_ui.architecture_diagram()
 
     st.caption(
         "CPU-first ANN, DNN, and LSTM training using the Phase-02 "
@@ -653,7 +657,7 @@ def render_phase03_view() -> None:
                     with cols[idx % 3]:
 
                         values[feature] = st.number_input(
-                            feature,
+                            sensor_labels.sensor_label_with_id(feature),
                             value=float(
                                 medians.get(feature, 0.0)
                             ),
