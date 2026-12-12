@@ -62,7 +62,7 @@ The experiment name is `PumpSensor-Phase03`. The MLflow panel lists trial and fi
 - Model weights/estimator, preprocessing objects, metadata and training history as artifacts.
 - A native PyTorch or scikit-learn model flavor when supported by the installed MLflow version.
 
-The **Load logged MLflow model and predict a live sample** button downloads the selected run's model bundle, reloads the model and preprocessing artifacts, and produces a prediction from a sample of the current processed dataset.
+Run `python -m scripts.phase03_mlflow_demo` to download the latest final model bundle from MLflow, reload its model and preprocessing artifacts, and produce a prediction from a live sample of the current processed dataset. Pass `--run-id <id>` to choose a specific final run.
 
 ### Open the MLflow UI locally
 
@@ -101,5 +101,5 @@ Use the selected final run's test metrics and loss history in `outputs/phase03_m
 2. Explain `zero_grad`, forward, loss, backward and optimizer step.
 3. Show the three validation-only hyperparameter trials, ranges, run count and selected configuration.
 4. Open the MLflow UI, compare trial/final runs, and inspect parameters, metrics and artifacts.
-5. Load a logged model from the MLflow panel and predict one live sample.
+5. Run `python -m scripts.phase03_mlflow_demo` and predict one live sample using the selected logged MLflow model.
 6. Explain the held-out test metrics and identify the best validation-loss epoch.
