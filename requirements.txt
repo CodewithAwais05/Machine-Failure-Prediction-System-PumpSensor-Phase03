@@ -17,3 +17,4 @@ python-dotenv>=1.0
 # --- web app ---
 streamlit>=1.57
 # altair is installed together with streamlit
+mlflow>=2.14,<3.0
