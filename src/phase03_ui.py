@@ -825,11 +825,12 @@ def render_mlflow_panel() -> None:
         st.info("Only validation trial runs exist so far; complete a final model training run to log a reloadable model.")
         return
 
-    chosen = st.selectbox(
+    run_by_id = {run["run_id"]: run for run in model_runs}
+    chosen_run_id = st.selectbox(
         "Select a logged model run",
-        model_runs,
-        format_func=lambda item: (
-            f"{item.get('run_name') or item.get('architecture')} · {item['run_id'][:10]}"
+        list(run_by_id),
+        format_func=lambda run_id: (
+            f"{run_by_id[run_id].get('run_name') or run_by_id[run_id].get('architecture')} · {run_id[:10]}"
         ),
         key="phase03_mlflow_selected_run",
     )
@@ -837,7 +838,7 @@ def render_mlflow_panel() -> None:
     if st.button("Load logged MLflow model and predict a live sample", key="phase03_mlflow_load_predict"):
         try:
             with st.spinner("Downloading the selected run's model and preprocessing artifacts…"):
-                artifact_dir = download_run_artifacts(chosen["run_id"])
+                artifact_dir = download_run_artifacts(chosen_run_id)
                 model, metadata, _preprocessor = load_model(artifact_dir)
                 data = prepare_data()
                 sequence_length = int(metadata.get("config", {}).get("sequence_length", 1))
@@ -852,7 +853,7 @@ def render_mlflow_panel() -> None:
             if len(probabilities):
                 st.success(
                     f"Loaded {metadata['architecture']} from MLflow run "
-                    f"{chosen['run_id']} and generated {len(probabilities)} prediction(s)."
+                    f"{chosen_run_id} and generated {len(probabilities)} prediction(s)."
                 )
                 st.metric(
                     "Live sample failure probability",
