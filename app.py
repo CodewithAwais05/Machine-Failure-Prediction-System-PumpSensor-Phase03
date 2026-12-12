@@ -50,7 +50,7 @@ st.set_page_config(
 )
 
 load_dotenv()
-for _key in ("PUMPSENSOR_API_KEY", "PUMPSENSOR_API_URL", "KAGGLE_API_TOKEN", "KAGGLE_USERNAME", "KAGGLE_KEY"):
+for _key in ("PUMPSENSOR_API_KEY", "PUMPSENSOR_API_URL", "KAGGLE_API_TOKEN", "KAGGLE_USERNAME", "KAGGLE_KEY", "MLFLOW_TRACKING_URI", "MLFLOW_TRACKING_USERNAME", "MLFLOW_TRACKING_PASSWORD"):
     try:
         if not os.environ.get(_key) and _key in st.secrets:
             os.environ[_key] = str(st.secrets[_key])
@@ -86,7 +86,7 @@ from src.ml.predict import PREDICTION_COL, PROBABILITY_COL, PumpFailurePredictor
 from src.ml.settings import TrainConfig  # noqa: E402
 from src.ml.train import train_and_evaluate  # noqa: E402
 from src.pipeline import run_pipeline  # noqa: E402
-from src.phase03_ui import render_phase03_view  # noqa: E402
+from src.phase03_ui import render_phase03_view, render_mlflow_panel  # noqa: E402
 
 APP_TITLE = "PumpSensor Predictive Maintenance"
 HORIZON_H = HORIZON_MIN // 60
@@ -1223,6 +1223,7 @@ def page_train() -> None:
 
 def page_phase03() -> None:
     render_phase03_view()
+    render_mlflow_panel()
 
 
 def page_manual() -> None:
