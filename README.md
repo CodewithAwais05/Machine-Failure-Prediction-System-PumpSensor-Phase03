@@ -280,6 +280,8 @@ mlflow ui --backend-store-uri outputs/phase03_mlruns --host 127.0.0.1 --port 500
 
 For persistent Streamlit Cloud experiment history, configure a remote tracking server using `MLFLOW_TRACKING_URI` and the required authentication variables in Streamlit Secrets. The default local file store is not persistent across Streamlit Cloud restarts.
 
+To download a logged final model and make a live sample prediction, run `python -m scripts.phase03_mlflow_demo` (or pass `--run-id <id>`).
+
 
 ## Professor Viva Guide
 
