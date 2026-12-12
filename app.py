@@ -297,7 +297,7 @@ page = st.session_state.get("nav_page", PAGES[0])
 with st.sidebar:
     theme.sidebar_brand(
         APP_TITLE,
-        status="Phase 03" if page == "Deep Learning / Phase-03" else "Phase 02"
+        status="Phase 03"
     )
     st.button(
         "← Project overview",
