@@ -265,7 +265,7 @@ def _train_knn(cfg: TrainingConfig, data: dict[str, Any]) -> dict[str, Any]:
 
     # KNN stores its reference vectors; cap the set to protect CPU/RAM usage.
     rng = np.random.default_rng(cfg.seed)
-    max_train = min(5000, len(y_train))
+    max_train = min(2500, len(y_train))
     if len(y_train) > max_train:
         selected_parts = []
         for label in (0, 1):
@@ -284,7 +284,7 @@ def _train_knn(cfg: TrainingConfig, data: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("KNN training sample must contain both target classes.")
 
     # Bound exact neighbour search on the held-out test partition.
-    max_test = 12000
+    max_test = 5000
     if len(y_test) > max_test:
         test_indices = np.linspace(0, len(y_test) - 1, max_test, dtype=np.int64)
         x_eval, y_eval = x_test[test_indices], y_test[test_indices]
@@ -347,7 +347,7 @@ def _train_knn(cfg: TrainingConfig, data: dict[str, Any]) -> dict[str, Any]:
             **data["details"],
             "knn_reference_rows": int(len(y_fit)),
             "knn_test_evaluation_rows": int(len(y_eval)),
-            "knn_evaluation_note": "Deterministic bounded sample for CPU-friendly exact neighbour search.",
+            "knn_evaluation_note": "Deterministic sample of at most 5,000 test rows and 2,500 reference rows for CPU-friendly exact neighbour search.",
         },
         "history": [], "metrics": results, "selected_test_metrics": results["KNN"],
         "artifact_path": str(artifact_dir),
