@@ -58,7 +58,7 @@ for _key in ("PUMPSENSOR_API_KEY", "PUMPSENSOR_API_URL", "KAGGLE_API_TOKEN", "KA
         pass
 
 from src import api_client as ac  # noqa: E402
-from src import eda, theme  # noqa: E402
+from src import eda, theme, neural_ui, sensor_labels  # noqa: E402
 from src.config import (  # noqa: E402
     DEFAULT_PLOT_SENSORS,
     HORIZON_MIN,
@@ -114,7 +114,7 @@ def worst(statuses: list[str]) -> str:
 
 
 def sensor_label(column: str) -> str:
-    return SENSOR_LABELS.get(column, column)
+    return sensor_labels.sensor_label(column)
 
 
 def safe_float(value: Any, fallback: float = 0.0) -> float:
@@ -263,6 +263,7 @@ def sample_rows(path: str, mtime: float, columns: tuple[str, ...]) -> dict:
 current_theme = theme.resolve(st.session_state.get("theme_name", theme.DEFAULT_THEME))
 eda.set_theme(current_theme)
 theme.inject(current_theme)
+neural_ui.inject()
 ui_fix.inject()  # removes click-blocking animations (must come after the theme)
 
 PAGES = [
