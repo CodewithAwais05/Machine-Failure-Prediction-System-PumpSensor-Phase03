@@ -4,7 +4,7 @@
 
 **Phase 03 · Advanced Machine Learning & PyTorch Deep Learning**
 
-An end-to-end industrial predictive maintenance platform built with ETL, Scikit-learn, and PyTorch (CNN & LSTM), delivered through an interactive Streamlit dashboard.
+An end-to-end industrial predictive maintenance platform built with ETL, Scikit-learn, and PyTorch (ANN, DNN, CNN & LSTM) with MLflow experiment tracking, delivered through an interactive Streamlit dashboard.
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
@@ -29,7 +29,7 @@ The project is built in three progressive phases. **This repository contains Pha
 | :---: | ----- | ----- |
 | **01** | Data Engineering | ETL, EDA, data cleaning, preprocessing |
 | **02** | Machine Learning | Scikit-learn training, evaluation, prediction |
-| **03** | Advanced ML & Deep Learning | KNN, PyTorch CNN and LSTM, model comparison |
+| **03** | Advanced ML & Deep Learning | KNN, PyTorch ANN/DNN/CNN/LSTM, validation-based hyperparameter tuning, MLflow tracking |
 
 ---
 
@@ -89,7 +89,7 @@ Extends the platform with neural networks and a KNN baseline to explore differen
 | **Data Engineering** | Structured ETL workflow: extraction, cleaning, validation, transformation, processed dataset generation |
 | **Exploratory Analysis** | Sensor distributions, missing-value visualization, statistical summaries, correlations, machine status analysis |
 | **Classical ML** | Multiple Scikit-learn classifiers with training, comparison, evaluation, and model persistence |
-| **Deep Learning** | PyTorch CNN and LSTM with configurable training, loss monitoring, evaluation, and model saving/loading |
+| **Deep Learning** | PyTorch ANN, DNN, CNN and LSTM with validation-based tuning, loss monitoring, evaluation, and model saving/loading |
 | **KNN Baseline** | Similarity-based approach for comparing predictions against other models |
 | **Flask API** | Backend access to the sensor data layer: API key authentication, latest/random/time-range retrieval, partition-based access, dataset statistics (depending on configured endpoints) |
 | **Parquet Storage** | Column-oriented, partitioned storage for efficient analytical access |
@@ -106,11 +106,11 @@ Extends the platform with neural networks and a KNN baseline to explore differen
 | Data Processing | Pandas, NumPy |
 | Visualization | Matplotlib, Seaborn |
 | Classical ML | Scikit-learn (including KNN) |
-| Deep Learning | PyTorch (CNN, LSTM) |
+| Deep Learning | PyTorch (ANN, DNN, CNN, LSTM) |
 | Backend API | Flask |
 | Data Storage | Parquet |
 | Dashboard | Streamlit |
-| Model Persistence | Joblib, PyTorch |
+| Model Persistence / Experiment Tracking | Joblib, PyTorch, MLflow |
 | Testing | Pytest |
 | Version Control | Git, GitHub |
 
@@ -257,10 +257,24 @@ pytest
 | **Run Pipeline** | Executes data processing and analysis workflows |
 | **Train / Compare Models** | Trains and evaluates classical ML models |
 | **Deep Learning / Phase 03** | Runs PyTorch neural network workflows |
+| **MLflow experiment tracking** | Compares tuning/final runs, parameters, metrics, artifacts, and reloads a logged model for prediction |
 | **Run History** | Provides access to past executions |
 | **Manual Prediction** | Generates predictions from manually entered sensor readings |
 
 ---
+
+
+### MLflow experiment tracking
+
+Phase 03 logs validation-only tuning trials and final model runs to the `PumpSensor-Phase03` MLflow experiment. Model weights/estimators, preprocessing artifacts, metadata, and metrics are logged together.
+
+Local MLflow UI:
+
+```bash
+mlflow ui --backend-store-uri outputs/phase03_mlruns --host 127.0.0.1 --port 5000
+```
+
+For persistent Streamlit Cloud experiment history, configure a remote tracking server using `MLFLOW_TRACKING_URI` and the required authentication variables in Streamlit Secrets. The default local file store is not persistent across Streamlit Cloud restarts.
 
 ## 📈 Model Evaluation
 
