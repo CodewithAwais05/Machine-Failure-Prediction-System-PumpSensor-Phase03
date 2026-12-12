@@ -352,12 +352,12 @@ def render_phase03_view() -> None:
             )
 
             sequence_length = st.selectbox(
-                "LSTM sequence length",
+                "CNN / LSTM sequence length",
                 [6, 12, 24, 48],
                 index=1,
                 help=(
                     "Number of trailing, same-partition sensor "
-                    "rows per LSTM example."
+                    "rows per CNN/LSTM example."
                 ),
             )
 
@@ -513,6 +513,15 @@ def render_phase03_view() -> None:
             }
 
             _render_metrics(comparison_metadata)
+
+            if metadata.get("architecture") == "KNN":
+                dataset_info = metadata.get("dataset", {})
+                st.info(
+                    "KNN is a classical neighbour-based model, not a neural network. "
+                    f"This CPU-friendly run used {dataset_info.get('knn_reference_rows', 0):,} "
+                    "reference training rows and evaluated on a deterministic sample of "
+                    f"{dataset_info.get('knn_test_evaluation_rows', 0):,} held-out rows."
+                )
 
             missing_architectures = (
                 set(ARCHITECTURES)
