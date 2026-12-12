@@ -227,11 +227,10 @@ def render_phase03_view() -> None:
     from src.theme import PALETTES, DEFAULT_THEME, resolve
     active_theme = resolve(st.session_state.get("theme_name", DEFAULT_THEME))
     hero3d.render(palette=PALETTES[active_theme], page="phase03", height=390)
-    neural_ui.architecture_diagram()
 
     st.caption(
-        "CPU-first ANN, DNN, and LSTM training using the Phase-02 "
-        "24-hour early-warning label and chronological partitions."
+        "CPU-first ANN, CNN, LSTM and DNN neural training plus KNN "
+        "benchmarking, using the Phase-02 24-hour early-warning label."
     )
 
     try:
@@ -283,22 +282,26 @@ def render_phase03_view() -> None:
     )
 
     st.markdown("### Train and compare")
+    architecture = st.selectbox(
+        "Model architecture",
+        ARCHITECTURES,
+        key="phase03_architecture",
+        format_func=lambda name: {
+            "ANN": "ANN · Artificial Neural Network",
+            "CNN": "CNN · 1D Convolutional Neural Network",
+            "KNN": "KNN · K-Nearest Neighbours",
+            "LSTM": "LSTM · Long Short-Term Memory",
+            "DNN": "DNN · Deep Neural Network",
+        }.get(name, name),
+        help="Choose a model to see its architecture diagram update immediately. KNN is a classical ML algorithm, not a neural network.",
+    )
+    neural_ui.architecture_diagram(architecture)
 
     with st.form("phase03_train_form", border=True):
 
         c1, c2, c3 = st.columns(3)
 
         with c1:
-            architecture = st.selectbox(
-                "Neural architecture",
-                ARCHITECTURES,
-                help=(
-                    "ANN uses one dense hidden layer; DNN uses the "
-                    "configured dense depth; LSTM consumes trailing "
-                    "sensor windows."
-                ),
-            )
-
             hidden_units = st.selectbox(
                 "Hidden units",
                 [16, 32, 64, 128],
@@ -387,8 +390,9 @@ def render_phase03_view() -> None:
 
         try:
             status.info(
-                "Training neural model with validation-based early stopping. "
-                "Classical baselines will use the same partitions."
+                "Training the selected KNN neighbour model and CPU baselines."
+                if architecture == "KNN"
+                else "Training the selected PyTorch network with chronological validation and early stopping."
             )
 
             def update_progress(
@@ -419,9 +423,14 @@ def render_phase03_view() -> None:
                 text=f"Training complete · {result['version']}",
             )
 
+            best_epoch = (
+                result["history"][-1]["epoch"]
+                if result.get("history")
+                else "not applicable"
+            )
             status.success(
-                f"Saved version `{result['version']}` · "
-                f"best epoch {result['history'][-1]['epoch']} · CPU"
+                f"Saved {result['architecture']} version `{result['version']}` · "
+                f"best epoch {best_epoch} · CPU"
             )
 
         except Exception as exc:
@@ -519,8 +528,8 @@ def render_phase03_view() -> None:
                     "Cross-architecture comparison includes the "
                     "matching saved runs. Train "
                     + ", ".join(sorted(missing_architectures))
-                    + " with the same LSTM sequence length "
-                    "to complete the neural comparison."
+                    + " with the same chronological split and sequence-window settings "
+                    "to complete the model comparison."
                 )
 
             history = metadata.get("history", [])
@@ -548,8 +557,7 @@ def render_phase03_view() -> None:
 
     else:
         st.info(
-            "No Phase-03 artifacts are saved yet. Train an ANN, DNN, "
-            "or LSTM above to create a versioned model."
+            "No Phase-03 artifacts are saved yet. Train an ANN, CNN, KNN, LSTM or DNN above to create a versioned model."
         )
 
     if models:
@@ -564,7 +572,7 @@ def render_phase03_view() -> None:
         model_path = chosen["path"]
         arch = chosen["architecture"]
 
-        if arch == "LSTM":
+        if arch in ("CNN", "LSTM"):
 
             lstm_metadata_path = (
                 PHASE03_DIR / chosen["version"] / "metadata.json"
@@ -583,9 +591,8 @@ def render_phase03_view() -> None:
                 sequence_length = 12
 
             st.caption(
-                f"LSTM scoring needs at least {sequence_length} "
-                "chronological rows per pump. Upload a CSV with "
-                "those sensor columns."
+                f"{arch} scoring needs at least {sequence_length} chronological rows per pump. "
+                "Upload a sensor-history CSV containing the required sensor columns."
             )
 
             uploaded = st.file_uploader(
