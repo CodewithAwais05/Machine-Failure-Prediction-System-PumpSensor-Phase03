@@ -13,7 +13,7 @@ An end-to-end industrial predictive maintenance platform built with ETL, Scikit-
 ![Flask](https://img.shields.io/badge/Flask-API-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-**Quick links:** [Overview](#-overview) · [Features](#-key-features) · [Dataset](#-dataset) · [Architecture](#-system-architecture) · [Getting Started](#-getting-started) · [Evaluation](#-model-evaluation) · [Author](#-author)
+**Quick links:** [Overview](#-overview) · [Features](#-key-features) · [Dataset](#-dataset) · [Architecture](#-system-architecture) · [Getting Started](#-getting-started) · [Evaluation](#-model-evaluation) · [Professor Viva Guide](docs/PROFESSOR_VIVA_GUIDE.md) · [Author](#-author)
 
 ---
 
@@ -279,6 +279,11 @@ mlflow ui --backend-store-uri outputs/phase03_mlruns --host 127.0.0.1 --port 500
 ```
 
 For persistent Streamlit Cloud experiment history, configure a remote tracking server using `MLFLOW_TRACKING_URI` and the required authentication variables in Streamlit Secrets. The default local file store is not persistent across Streamlit Cloud restarts.
+
+
+## Professor Viva Guide
+
+See [docs/PROFESSOR_VIVA_GUIDE.md](docs/PROFESSOR_VIVA_GUIDE.md) for the professor's Phase 03 PyTorch + MLflow rubric, implementation walkthrough, and live demonstration checklist.
 
 ## 📈 Model Evaluation
 
