@@ -54,7 +54,7 @@ Useful source files: `src/phase03_ml.py`, `src/phase03_ui.py`.
 
 ## 4. MLflow tracking (1 mark)
 
-The experiment name is `PumpSensor-Phase03`. The MLflow panel lists trial and final runs. Final runs log:
+The experiment name is `PumpSensor-Phase03`. The MLflow UI lists validation-trial and final-model runs. Final runs log:
 
 - Architecture and hyperparameters.
 - Test accuracy, precision, recall, F1, ROC-AUC and PR-AUC (where defined).
