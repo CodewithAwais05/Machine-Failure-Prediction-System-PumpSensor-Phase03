@@ -12,6 +12,12 @@ import pandas as pd
 import streamlit as st
 
 from src import config, neural_ui, sensor_labels, hero3d
+from src.mlflow_tracking import (
+    download_run_artifacts,
+    get_tracking_uri,
+    list_recent_runs,
+)
+
 from src.phase03_ml import (
     ARCHITECTURES,
     PHASE03_DIR,
@@ -21,6 +27,7 @@ from src.phase03_ml import (
     predict_rows,
     prepare_data,
     train_model,
+    tune_and_train,
 )
 
 
@@ -411,9 +418,10 @@ def render_phase03_view() -> None:
                     ),
                 )
 
-            result = train_model(
-                cfg,
-                progress_callback=update_progress,
+            result = (
+                train_model(cfg, progress_callback=update_progress)
+                if architecture == "KNN"
+                else tune_and_train(cfg, progress_callback=update_progress)
             )
 
             st.session_state["phase03_result"] = result
@@ -432,6 +440,25 @@ def render_phase03_view() -> None:
                 f"Saved {result['architecture']} version `{result['version']}` · "
                 f"best epoch {best_epoch} · CPU"
             )
+
+            if result.get("tuning"):
+                tuning = result["tuning"]
+                st.markdown("#### Hyperparameter search results")
+                st.caption(
+                    f"{tuning['n_trials']} validation-only trials · "
+                    f"selected by {tuning['selection_metric']} · "
+                    f"best parameters: {tuning['best_params']}"
+                )
+                st.dataframe(pd.DataFrame(tuning["trials"]), hide_index=True, width="stretch")
+
+            tracking = result.get("mlflow", {})
+            if tracking.get("status") == "logged":
+                st.caption(f"MLflow run logged · Run ID: {tracking['run_id']}")
+            else:
+                st.warning(
+                    "Model training completed, but MLflow logging did not complete: "
+                    + str(tracking.get("error", "tracking configuration unavailable"))
+                )
 
         except Exception as exc:
             progress.empty()
@@ -760,3 +787,78 @@ def render_phase03_view() -> None:
                         f"Could not score this file: {exc}",
                         title="Prediction failed",
                     )
+
+
+def render_mlflow_panel() -> None:
+    """Show MLflow runs and prove a model can be loaded from a logged artifact."""
+    st.markdown("---")
+    st.markdown("### MLflow experiment tracking")
+    st.caption(f"Experiment: PumpSensor-Phase03 · Tracking URI: {get_tracking_uri()}")
+
+    if not __import__("os").getenv("MLFLOW_TRACKING_URI"):
+        st.info(
+            "Local MLflow tracking is active for development and viva demonstrations. "
+            "For persistent Streamlit Cloud history, configure MLFLOW_TRACKING_URI "
+            "and any required MLFLOW_TRACKING_USERNAME / MLFLOW_TRACKING_PASSWORD "
+            "in the app's Streamlit Secrets."
+        )
+
+    try:
+        runs = list_recent_runs()
+    except Exception as exc:
+        st.warning(f"MLflow is not reachable: {type(exc).__name__}: {exc}")
+        return
+
+    if not runs:
+        st.info("No MLflow runs have been logged yet. Train a Phase-03 model to create the first experiment run.")
+        st.code(
+            "mlflow ui --backend-store-uri outputs/phase03_mlruns --host 127.0.0.1 --port 5000",
+            language="bash",
+        )
+        return
+
+    run_table = pd.DataFrame(runs)
+    st.dataframe(run_table, hide_index=True, width="stretch")
+
+    model_runs = [run for run in runs if run.get("run_type") != "hyperparameter_trial"]
+    if not model_runs:
+        st.info("Only validation trial runs exist so far; complete a final model training run to log a reloadable model.")
+        return
+
+    chosen = st.selectbox(
+        "Select a logged model run",
+        model_runs,
+        format_func=lambda item: (
+            f"{item.get('run_name') or item.get('architecture')} · {item['run_id'][:10]}"
+        ),
+        key="phase03_mlflow_selected_run",
+    )
+
+    if st.button("Load logged MLflow model and predict a live sample", key="phase03_mlflow_load_predict"):
+        try:
+            with st.spinner("Downloading the selected run's model and preprocessing artifacts…"):
+                artifact_dir = download_run_artifacts(chosen["run_id"])
+                model, metadata, _preprocessor = load_model(artifact_dir)
+                data = prepare_data()
+                sequence_length = int(metadata.get("config", {}).get("sequence_length", 1))
+                required_rows = (
+                    sequence_length
+                    if metadata.get("architecture") in ("CNN", "LSTM")
+                    else 1
+                )
+                sample = data["frame"].tail(required_rows).copy()
+                probabilities = predict_rows(artifact_dir, sample)
+
+            if len(probabilities):
+                st.success(
+                    f"Loaded {metadata['architecture']} from MLflow run "
+                    f"{chosen['run_id']} and generated {len(probabilities)} prediction(s)."
+                )
+                st.metric(
+                    "Live sample failure probability",
+                    f"{float(probabilities[-1]):.2%}",
+                )
+            else:
+                st.warning("The logged model returned no predictions for the selected sample.")
+        except Exception as exc:
+            st.error(f"Could not load and predict from the MLflow run: {type(exc).__name__}: {exc}")
