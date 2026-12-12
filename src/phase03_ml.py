@@ -21,6 +21,7 @@ import pandas as pd
 import torch
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import (accuracy_score, average_precision_score,
                              confusion_matrix, f1_score, precision_recall_curve,
                              precision_score, recall_score, roc_auc_score,
@@ -38,7 +39,7 @@ from src.ml.data import assert_no_leakage, event_split_index, load_processed
 DEVICE = torch.device("cpu")
 PHASE03_DIR = config.BASE_DIR / "outputs" / "phase03_models"
 LATEST_FILE = PHASE03_DIR / "latest.json"
-ARCHITECTURES = ("ANN", "DNN", "LSTM")
+ARCHITECTURES = ("ANN", "CNN", "KNN", "LSTM", "DNN")
 
 
 @dataclass
@@ -69,6 +70,25 @@ class DenseClassifier(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.layers(x).squeeze(-1)
+
+
+class CNNClassifier(nn.Module):
+    """1D convolutional classifier over chronological sensor windows."""
+    def __init__(self, input_size: int, hidden_units: int, dropout: float):
+        super().__init__()
+        channels = max(16, hidden_units)
+        self.features = nn.Sequential(
+            nn.Conv1d(input_size, channels, kernel_size=3, padding=1),
+            nn.BatchNorm1d(channels),
+            nn.GELU(),
+            nn.Conv1d(channels, channels, kernel_size=3, padding=1),
+            nn.GELU(),
+            nn.AdaptiveAvgPool1d(1),
+        )
+        self.classifier = nn.Sequential(nn.Flatten(), nn.Dropout(dropout), nn.Linear(channels, 1))
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.classifier(self.features(x.transpose(1, 2))).squeeze(-1)
 
 
 class LSTMClassifier(nn.Module):
@@ -206,6 +226,8 @@ def _model(arch: str, n_features: int, cfg: TrainingConfig) -> nn.Module:
         return DenseClassifier(n_features, cfg.hidden_units, 1, cfg.dropout)
     if arch == "DNN":
         return DenseClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
+    if arch == "CNN":
+        return CNNClassifier(n_features, cfg.hidden_units, cfg.dropout)
     if arch == "LSTM":
         return LSTMClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
     raise ValueError(f"Unsupported architecture: {arch}")
@@ -214,7 +236,7 @@ def _model(arch: str, n_features: int, cfg: TrainingConfig) -> nn.Module:
 def _predict_nn(model: nn.Module, x: np.ndarray, y: np.ndarray, bounds: tuple[int, int],
                 arch: str, seq_len: int, batch_size: int) -> tuple[np.ndarray, np.ndarray, float]:
     start, stop = bounds
-    if arch == "LSTM":
+    if arch in ("CNN", "LSTM"):
         ds = WindowDataset(x, y, start, stop, seq_len)
         indices = ds.indices
         loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
@@ -232,6 +254,110 @@ def _predict_nn(model: nn.Module, x: np.ndarray, y: np.ndarray, bounds: tuple[in
     return yy, np.asarray(outputs, dtype=np.float32), time.perf_counter() - begin
 
 
+def _train_knn(cfg: TrainingConfig, data: dict[str, Any]) -> dict[str, Any]:
+    """Train a bounded CPU-friendly KNN model and evaluate a deterministic test sample."""
+    x, y, bounds = data["x"], data["y"], data["bounds"]
+    train_start, train_stop = bounds["train"]
+    test_start, test_stop = bounds["test"]
+    eval_start = test_start + cfg.sequence_length - 1
+    x_train, y_train = x[train_start:train_stop], y[train_start:train_stop]
+    x_test, y_test = x[eval_start:test_stop], y[eval_start:test_stop]
+
+    # KNN stores its reference vectors; cap the set to protect CPU/RAM usage.
+    rng = np.random.default_rng(cfg.seed)
+    max_train = min(5000, len(y_train))
+    if len(y_train) > max_train:
+        selected_parts = []
+        for label in (0, 1):
+            indices = np.flatnonzero(y_train == label)
+            quota = max(1, int(round(max_train * len(indices) / len(y_train))))
+            if len(indices) > quota:
+                indices = np.sort(rng.choice(indices, size=quota, replace=False))
+            selected_parts.append(indices)
+        selected = np.sort(np.concatenate(selected_parts))
+        if len(selected) > max_train:
+            selected = np.sort(rng.choice(selected, size=max_train, replace=False))
+        x_fit, y_fit = x_train[selected], y_train[selected]
+    else:
+        x_fit, y_fit = x_train, y_train
+    if len(np.unique(y_fit)) < 2:
+        raise ValueError("KNN training sample must contain both target classes.")
+
+    # Bound exact neighbour search on the held-out test partition.
+    max_test = 12000
+    if len(y_test) > max_test:
+        test_indices = np.linspace(0, len(y_test) - 1, max_test, dtype=np.int64)
+        x_eval, y_eval = x_test[test_indices], y_test[test_indices]
+    else:
+        x_eval, y_eval = x_test, y_test
+
+    estimator = KNeighborsClassifier(
+        n_neighbors=min(7, len(y_fit)), weights="distance", algorithm="brute", n_jobs=1,
+    )
+    started = time.perf_counter()
+    estimator.fit(x_fit, y_fit)
+    train_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    probabilities = estimator.predict_proba(x_eval)[:, 1]
+    inference_seconds = time.perf_counter() - started
+    results = {"KNN": {
+        **_metrics(y_eval, probabilities),
+        "training_seconds": train_seconds,
+        "inference_seconds": inference_seconds,
+        "evaluation_note": f"Deterministic sample: {len(y_eval):,} test rows; reference set: {len(y_fit):,} train rows.",
+    }}
+
+    # Retain the same classical comparison baselines on the KNN evaluation sample.
+    for name, baseline in (
+        ("Logistic Regression", make_pipeline(
+            SimpleImputer(strategy="median", keep_empty_features=True), StandardScaler(),
+            LogisticRegression(class_weight="balanced", max_iter=500, random_state=cfg.seed))),
+        ("Decision Tree", DecisionTreeClassifier(
+            class_weight="balanced", max_depth=12, min_samples_leaf=10, random_state=cfg.seed)),
+        ("Random Forest", RandomForestClassifier(
+            n_estimators=60, max_depth=12, min_samples_leaf=10,
+            class_weight="balanced_subsample", n_jobs=1, random_state=cfg.seed)),
+        ("Hist Gradient Boosting", HistGradientBoostingClassifier(
+            class_weight="balanced", max_iter=100, max_leaf_nodes=15,
+            early_stopping=False, random_state=cfg.seed)),
+    ):
+        started = time.perf_counter()
+        baseline.fit(x_train, y_train)
+        fit_seconds = time.perf_counter() - started
+        started = time.perf_counter()
+        baseline_prob = baseline.predict_proba(x_eval)[:, 1]
+        infer_seconds = time.perf_counter() - started
+        results[name] = {
+            **_metrics(y_eval, baseline_prob),
+            "training_seconds": fit_seconds,
+            "inference_seconds": infer_seconds,
+        }
+
+    version = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-knn"
+    artifact_dir = PHASE03_DIR / version
+    artifact_dir.mkdir(parents=True, exist_ok=False)
+    joblib.dump(estimator, artifact_dir / "estimator.joblib")
+    joblib.dump({"imputer": data["imputer"], "scaler": data["scaler"]}, artifact_dir / "preprocessor.joblib")
+    metadata = {
+        "version": version, "architecture": "KNN",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "config": asdict(cfg), "features": data["features"], "target": config.TARGET,
+        "threshold": 0.5, "device": "CPU",
+        "dataset": {
+            **data["details"],
+            "knn_reference_rows": int(len(y_fit)),
+            "knn_test_evaluation_rows": int(len(y_eval)),
+            "knn_evaluation_note": "Deterministic bounded sample for CPU-friendly exact neighbour search.",
+        },
+        "history": [], "metrics": results, "selected_test_metrics": results["KNN"],
+        "artifact_path": str(artifact_dir),
+    }
+    (artifact_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    LATEST_FILE.parent.mkdir(parents=True, exist_ok=True)
+    LATEST_FILE.write_text(json.dumps({"version": version, "path": str(artifact_dir)}), encoding="utf-8")
+    return metadata
+
+
 def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
                 progress_callback: Callable[[int, int, float, float], None] | None = None) -> dict[str, Any]:
     if cfg.architecture not in ARCHITECTURES:
@@ -245,7 +371,9 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
     x, y, bounds = data["x"], data["y"], data["bounds"]
     train_bounds, val_bounds, test_bounds = bounds["train"], bounds["validation"], bounds["test"]
     arch = cfg.architecture
-    if arch == "LSTM":
+    if arch == "KNN":
+        return _train_knn(cfg, data)
+    if arch in ("CNN", "LSTM"):
         tr = WindowDataset(x, y, *train_bounds, cfg.sequence_length)
         va = WindowDataset(x, y, *val_bounds, cfg.sequence_length)
         train_loader = DataLoader(tr, batch_size=cfg.batch_size, shuffle=True)
@@ -293,7 +421,7 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
     if best_state is not None:
         model.load_state_dict(best_state)
     common_offset = cfg.sequence_length - 1
-    nn_test_bounds = test_bounds if arch == "LSTM" else (test_bounds[0] + common_offset, test_bounds[1])
+    nn_test_bounds = test_bounds if arch in ("CNN", "LSTM") else (test_bounds[0] + common_offset, test_bounds[1])
     y_test, probabilities, inference_seconds = _predict_nn(model, x, y, nn_test_bounds, arch,
                                                             cfg.sequence_length, cfg.batch_size)
     nn_metrics = _metrics(y_test, probabilities)
@@ -355,33 +483,37 @@ def list_models() -> list[dict[str, Any]]:
     return found
 
 
-def load_model(path: str | Path) -> tuple[nn.Module, dict[str, Any], dict[str, Any]]:
+def load_model(path: str | Path) -> tuple[Any, dict[str, Any], dict[str, Any]]:
     folder = Path(path)
     metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+    prep = joblib.load(folder / "preprocessor.joblib")
+    if metadata.get("architecture") == "KNN":
+        return joblib.load(folder / "estimator.joblib"), metadata, prep
     checkpoint = torch.load(folder / "weights.pt", map_location="cpu", weights_only=True)
     cfg = TrainingConfig(**checkpoint["config"])
     model = _model(checkpoint["architecture"], checkpoint["input_size"], cfg)
     model.load_state_dict(checkpoint["state_dict"]); model.eval()
-    prep = joblib.load(folder / "preprocessor.joblib")
     return model, metadata, prep
 
 
 def predict_rows(path: str | Path, rows: pd.DataFrame) -> np.ndarray:
     model, metadata, prep = load_model(path)
     features = metadata["features"]
-    if metadata["architecture"] == "LSTM" and config.TIME_COL in rows.columns:
+    if metadata["architecture"] in ("CNN", "LSTM") and config.TIME_COL in rows.columns:
         timestamps = pd.to_datetime(rows[config.TIME_COL], errors="coerce")
         if timestamps.isna().any() or not timestamps.is_monotonic_increasing:
-            raise ValueError("LSTM CSV timestamps must be valid and in chronological order.")
+            raise ValueError("CNN/LSTM CSV timestamps must be valid and in chronological order.")
     missing = [c for c in features if c not in rows]
     if missing:
         raise ValueError(f"Input is missing sensor feature columns: {missing}")
     raw = rows[features].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan).to_numpy(dtype=np.float32)
     x = prep["scaler"].transform(prep["imputer"].transform(raw)).astype(np.float32)
-    if metadata["architecture"] == "LSTM":
+    if metadata["architecture"] == "KNN":
+        return model.predict_proba(x)[:, 1]
+    if metadata["architecture"] in ("CNN", "LSTM"):
         length = int(metadata["config"]["sequence_length"])
         if len(x) < length:
-            raise ValueError(f"LSTM needs at least {length} chronological sensor rows; received {len(x)}.")
+            raise ValueError(f"{metadata['architecture']} needs at least {length} chronological sensor rows; received {len(x)}.")
         windows = np.stack([x[i - length + 1:i + 1] for i in range(length - 1, len(x))])
         with torch.inference_mode():
             return torch.sigmoid(model(torch.from_numpy(windows))).numpy()
