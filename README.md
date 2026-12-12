@@ -69,16 +69,19 @@ Extends the platform with neural networks and a KNN baseline to explore differen
 
 - PyTorch neural network development
 - Training and validation monitoring
-- Model comparison, persistence, and loading
+- Validation-based hyperparameter search and model comparison
+- MLflow experiment tracking, artifact logging, and logged-model loading
 - Deep learning predictions integrated into the Streamlit dashboard
 
 | Model | Category | Purpose |
 | ----- | -------- | ------- |
+| **ANN** | Deep Learning | Feed-forward artificial neural network |
+| **DNN** | Deep Learning | Deeper feed-forward neural network |
 | **KNN** | Classical ML | Classification based on neighboring observations |
 | **CNN** | Deep Learning | Learning patterns through convolutional operations |
 | **LSTM** | Deep Learning | Learning sequential and temporal dependencies |
 
-**Technologies:** Python, PyTorch, Scikit-learn, NumPy, Pandas, Streamlit
+**Technologies:** Python, PyTorch, Scikit-learn, MLflow, NumPy, Pandas, Streamlit
 
 ---
 
@@ -107,6 +110,7 @@ Extends the platform with neural networks and a KNN baseline to explore differen
 | Visualization | Matplotlib, Seaborn |
 | Classical ML | Scikit-learn (including KNN) |
 | Deep Learning | PyTorch (ANN, DNN, CNN, LSTM) |
+| Experiment Tracking | MLflow |
 | Backend API | Flask |
 | Data Storage | Parquet |
 | Dashboard | Streamlit |
@@ -256,7 +260,7 @@ pytest
 | ------ | ----------- |
 | **Run Pipeline** | Executes data processing and analysis workflows |
 | **Train / Compare Models** | Trains and evaluates classical ML models |
-| **Deep Learning / Phase 03** | Runs PyTorch neural network workflows |
+| **Deep Learning / Phase 03** | Runs PyTorch neural network workflows and validation-based tuning |
 | **MLflow experiment tracking** | Compares tuning/final runs, parameters, metrics, artifacts, and reloads a logged model for prediction |
 | **Run History** | Provides access to past executions |
 | **Manual Prediction** | Generates predictions from manually entered sensor readings |
