@@ -39,32 +39,47 @@ def _shell(width, height, title, subtitle, body):
 <text x="24" y="52" fill="#a9bed2" font-size="11">{html.escape(subtitle)}</text>{body}</svg>'''
 
 def _dense(input_count, units, hidden_layers, title, subtitle):
+    """Render every neuron and every dense connection in the configured MLP."""
     layers = [("INPUT", input_count, "#54c7ec")]
     layers += [(f"HIDDEN {i+1}", units, "#9b8cff") for i in range(hidden_layers)]
     layers += [("OUTPUT", 1, "#55dfa8")]
-    width, height = max(760, 180*len(layers)), 380
-    xs = [80+i*(width-160)/(len(layers)-1) for i in range(len(layers))]
+    width = max(760, 180 * len(layers))
+    max_neurons = max(count for _, count, _ in layers)
+    height = max(430, max_neurons * 7 + 145)
+    xs = [80 + i * (width - 160) / (len(layers) - 1) for i in range(len(layers))]
     points, body = [], []
+    top, bottom = 100, height - 105
+    spacing = (bottom - top) / max(max_neurons - 1, 1)
     for i, (name, total, color) in enumerate(layers):
-        shown = min(total, 8)
-        ys = [185+(j-(shown-1)/2)*min(34,210/max(shown,1)) for j in range(shown)]
+        ys = [top + (bottom - top) / 2 + (j - (total - 1) / 2) * spacing
+              for j in range(total)]
         current = [(xs[i], y) for y in ys]
         points.append(current)
-        body.append(_label(xs[i], 83, name, color, 12, 800))
-        for j, y in enumerate(ys):
-            body.append(f'<circle cx="{xs[i]}" cy="{y}" r="10" fill="#10243a" stroke="{color}" stroke-width="2.2"/><circle cx="{xs[i]}" cy="{y}" r="3" fill="{color}"/>')
-        desc = f"{total} neuron" if total == 1 else f"{total} neurons"
-        if shown < total:
-            desc += f" ({shown} illustrated)"
-        body.append(_label(xs[i], 330, desc, "#a9bed2", 10, 500))
+        body.append(_label(xs[i], 78, name, color, 12, 800))
+        for y in ys:
+            body.append(
+                f'<circle cx="{xs[i]:.2f}" cy="{y:.2f}" r="2.8" '
+                f'fill="#10243a" stroke="{color}" stroke-width="1.35"/>'
+            )
     edges = []
     for left, right in zip(points, points[1:]):
-        for x1,y1 in left:
-            for x2,y2 in right:
-                edges.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#76b9e8" stroke-width="1" opacity=".35"/>')
+        for x1, y1 in left:
+            for x2, y2 in right:
+                edges.append(
+                    f'<line x1="{x1:.2f}" y1="{y1:.2f}" '
+                    f'x2="{x2:.2f}" y2="{y2:.2f}" '
+                    'stroke="#76b9e8" stroke-width=".65" opacity=".25"/>'
+                )
     body.insert(0, "".join(edges))
-    body.append(_label(width/2, 360, "Every line is a trainable connection (weight); dots are individual neurons.", "#8da9c2", 10, 500))
-    return _shell(width,height,title,subtitle,"".join(body))
+    for i, (name, count, color) in enumerate(layers):
+        desc = f"{count} neuron" if count == 1 else f"{count} neurons"
+        body.append(_label(xs[i], height - 58, desc, "#b5c8d8", 10, 600))
+    body.append(_label(
+        width / 2, height - 25,
+        "Every dot is a neuron; every connecting line is a trainable weight.",
+        "#8da9c2", 10, 500
+    ))
+    return _shell(width, height, title, subtitle, "".join(body))
 
 def _cnn(input_count, units, sequence_length):
     width,height=940,370
