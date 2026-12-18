@@ -45,7 +45,7 @@ The Phase-03 model selector provides five model choices:
 
 **Important:** KNN is a classical machine-learning algorithm, not a neural network. It is included as a comparative baseline alongside the PyTorch architectures.
 
-The dashboard displays a model-faithful architecture diagram for the selected model. ANN/DNN show individual input, hidden and output neurons with fully connected weighted links; CNN shows the two Conv1D feature-extraction blocks, pooling and dense output; LSTM shows recurrent cells and their input, forget and output gates. Large dense layers use labelled representative nodes while reporting actual neuron counts. KNN is shown as a neighbour-search and voting workflow, not as a neural network.
+The dashboard displays a model-faithful architecture diagram for the selected model. ANN/DNN show individual input, hidden and output neurons with fully connected weighted links; CNN shows the two Conv1D feature-extraction blocks, pooling and dense output; LSTM shows recurrent cells and their input, forget and output gates. Dense diagrams render every configured input, hidden and output neuron, together with every fully connected weight link. KNN is shown as a neighbour-search and voting workflow, not as a neural network.
 
 ## System workflow
 
