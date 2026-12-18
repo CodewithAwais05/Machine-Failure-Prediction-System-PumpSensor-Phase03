@@ -45,7 +45,7 @@ The Phase-03 model selector provides five model choices:
 
 **Important:** KNN is a classical machine-learning algorithm, not a neural network. It is included as a comparative baseline alongside the PyTorch architectures.
 
-The dashboard displays an architecture diagram corresponding to the selected model, helping users understand the structure being trained.
+The dashboard displays a model-faithful architecture diagram for the selected model. ANN/DNN show individual input, hidden and output neurons with fully connected weighted links; CNN shows the two Conv1D feature-extraction blocks, pooling and dense output; LSTM shows recurrent cells and their input, forget and output gates. Large dense layers use labelled representative nodes while reporting actual neuron counts. KNN is shown as a neighbour-search and voting workflow, not as a neural network.
 
 ## System workflow
 
@@ -117,7 +117,8 @@ Configure the tracking URI and any required authentication values for your MLflo
 Phase 03 is presented through the PumpSensor Streamlit application. Its deep-learning view includes:
 
 - Model architecture selection (ANN, DNN, CNN, LSTM and KNN).
-- Model-specific architecture diagrams.
+- Neuron-level ANN/DNN diagrams with input, hidden and output layers, individual neuron nodes and weighted connections.
+- Model-specific CNN feature-map and LSTM gate/cell diagrams; KNN is visualized separately as a classical ML workflow.
 - Training configuration controls.
 - Training and validation monitoring.
 - Held-out model comparison.

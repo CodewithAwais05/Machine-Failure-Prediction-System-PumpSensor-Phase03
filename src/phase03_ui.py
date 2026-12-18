@@ -296,8 +296,6 @@ def render_phase03_view() -> None:
         }.get(name, name),
         help="Choose a model to see its architecture diagram update immediately. KNN is a classical ML algorithm, not a neural network.",
     )
-    neural_ui.architecture_diagram(architecture)
-
     with st.form("phase03_train_form", border=True):
 
         c1, c2, c3 = st.columns(3)
@@ -367,6 +365,15 @@ def render_phase03_view() -> None:
             type="primary",
             width="stretch",
         )
+
+    # Diagram uses the same controls that configure the next training run.
+    neural_ui.architecture_diagram(
+        architecture,
+        input_features=len(info["features"]),
+        hidden_units=hidden_units,
+        hidden_layers=hidden_layers,
+        sequence_length=sequence_length,
+    )
 
     if submitted:
 

@@ -1,7 +1,5 @@
-
-"""Streamlit-safe animated neural background and Phase-03 architecture."""
+"""Animated neural background and neuron-level Phase-03 architecture diagrams."""
 from __future__ import annotations
-
 import html
 import os
 from pathlib import Path
@@ -9,131 +7,140 @@ import streamlit as st
 
 _ASSET = Path(__file__).resolve().parent / "assets" / "neural_network.js"
 
-
 def inject(enabled: bool | None = None) -> None:
     if enabled is None:
-        enabled = os.getenv(
-            "PUMPSENSOR_NEURAL_UI", "1"
-        ).strip().lower() not in {"0", "false", "no", "off"}
-
+        enabled = os.getenv("PUMPSENSOR_NEURAL_UI", "1").strip().lower() not in {"0", "false", "no", "off"}
     if not enabled:
         return
-
     try:
         script = _ASSET.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return
-
     st.html(f"""
-<div id="pumpsensor-neural-visual-layer" aria-hidden="true">
-    <canvas id="pumpsensor-neural-canvas"></canvas>
-</div>
-
+<div id="pumpsensor-neural-visual-layer" aria-hidden="true"><canvas id="pumpsensor-neural-canvas"></canvas></div>
 <style>
-#pumpsensor-neural-visual-layer {{
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 0 !important;
-    pointer-events: none !important;
-    overflow: hidden !important;
-    opacity: .85 !important;
-}}
-
-#pumpsensor-neural-canvas {{
-    width: 100% !important;
-    height: 100% !important;
-    display: block !important;
-}}
-
-.stApp,
-[data-testid="stAppViewContainer"],
-[data-testid="stMain"] {{
-    background-color: transparent !important;
-}}
-
-[data-testid="stMain"] {{
-    position: relative !important;
-    z-index: 1 !important;
-}}
-
-[data-testid="stSidebar"] {{
-    position: relative !important;
-    z-index: 2 !important;
-}}
-
-@media (prefers-reduced-motion: reduce) {{
-    #pumpsensor-neural-visual-layer {{
-        opacity: .35 !important;
-    }}
-}}
-</style>
-
-<script>
-{script}
-</script>
+#pumpsensor-neural-visual-layer{{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;pointer-events:none!important;overflow:hidden!important;opacity:.85!important}}
+#pumpsensor-neural-canvas{{width:100%!important;height:100%!important;display:block!important}}
+.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{{background-color:transparent!important}}
+[data-testid="stMain"]{{position:relative!important;z-index:1!important}}
+[data-testid="stSidebar"]{{position:relative!important;z-index:2!important}}
+@media(prefers-reduced-motion:reduce){{#pumpsensor-neural-visual-layer{{opacity:.35!important}}}}
+</style><script>{script}</script>
 """, unsafe_allow_javascript=True)
 
+def _label(x, y, text, color="#dbeafe", size=11, weight=600):
+    return f'<text x="{x}" y="{y}" text-anchor="middle" fill="{color}" font-family="Inter,Segoe UI,sans-serif" font-size="{size}" font-weight="{weight}">{html.escape(str(text))}</text>'
 
-def architecture_diagram(architecture: str = "ANN") -> None:
-    """Render a model-specific architecture map for the currently selected model."""
-    diagrams = {
-        "ANN": ("FEED-FORWARD NEURAL NETWORK", "A compact dense network maps one sensor snapshot to a failure-risk score.",
-            [("01 · INPUT", "Sensor vector", "All cleaned sensor features"), ("02 · DENSE", "Fully connected", "One trainable hidden layer"), ("03 · ACTIVATION", "ReLU + dropout", "Non-linear feature learning"), ("04 · OUTPUT", "Sigmoid score", "Healthy / failure probability")],
-            "ANN · SINGLE HIDDEN LAYER · PYTORCH"),
-        "CNN": ("1D CONVOLUTIONAL NEURAL NETWORK", "Convolutions scan short sensor-history windows to learn local temporal patterns.",
-            [("01 · INPUT", "Sensor window", "Time × sensor channels"), ("02 · CONVOLVE", "Conv1D blocks", "Learn local signal patterns"), ("03 · POOL", "Global pooling", "Compress feature maps"), ("04 · OUTPUT", "Dense + sigmoid", "Failure probability")],
-            "CNN · TEMPORAL CONVOLUTIONS · PYTORCH"),
-        "KNN": ("K-NEAREST NEIGHBOURS", "A classical ML model compares a sensor vector with stored training examples.",
-            [("01 · INPUT", "Sensor vector", "Scaled sensor measurements"), ("02 · DISTANCE", "Distance search", "Compare reference rows"), ("03 · NEIGHBOURS", "Nearest K = 7", "Select closest examples"), ("04 · VOTE", "Weighted vote", "Estimate failure probability")],
-            "KNN · INSTANCE-BASED LEARNING · SCIKIT-LEARN"),
-        "LSTM": ("LONG SHORT-TERM MEMORY NETWORK", "A recurrent network reads ordered sensor windows and carries temporal context through its hidden state.",
-            [("01 · INPUT", "Sensor sequence", "Chronological time × features"), ("02 · RECURRENT", "LSTM cells", "Input / forget / output gates"), ("03 · MEMORY", "Hidden state", "Retain temporal context"), ("04 · OUTPUT", "Dense + sigmoid", "Failure probability")],
-            "LSTM · SEQUENCE LEARNING · PYTORCH"),
-        "DNN": ("DEEP FEED-FORWARD NETWORK", "Multiple dense layers learn progressively richer combinations of sensor features.",
-            [("01 · INPUT", "Sensor vector", "Scaled sensor measurements"), ("02 · HIDDEN 01", "Dense + ReLU", "First-level patterns"), ("03 · HIDDEN 02+", "Deep feature stack", "Higher-level patterns"), ("04 · OUTPUT", "Sigmoid score", "Healthy / failure probability")],
-            "DNN · MULTI-LAYER PERCEPTRON · PYTORCH"),
-    }
-    selected = architecture if architecture in diagrams else "ANN"
-    kind, summary, stages, note = diagrams[selected]
-    pieces = []
-    for index, (kicker, title, detail) in enumerate(stages):
-        pieces.append(
-            f'<div class="ps03-stage"><small>{html.escape(kicker)}</small>'
-            f'<b>{html.escape(title)}</b><span>{html.escape(detail)}</span></div>'
-        )
-        if index < len(stages) - 1:
-            pieces.append('<div class="ps03-arrow" aria-hidden="true">›</div>')
-    flow = "".join(pieces)
+def _shell(width, height, title, subtitle, body):
+    return f'''<svg viewBox="0 0 {width} {height}" role="img" aria-label="{html.escape(title)} architecture" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">
+<defs><linearGradient id="p03bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10243a"/><stop offset="1" stop-color="#171b3b"/></linearGradient></defs>
+<rect x="1" y="1" width="{width-2}" height="{height-2}" rx="18" fill="url(#p03bg)" stroke="#4b83aa" stroke-opacity=".4"/>
+<text x="24" y="27" fill="#69d2ff" font-size="10" font-weight="800" letter-spacing="2">{html.escape(title.upper())}</text>
+<text x="24" y="52" fill="#a9bed2" font-size="11">{html.escape(subtitle)}</text>{body}</svg>'''
+
+def _dense(input_count, units, hidden_layers, title, subtitle):
+    layers = [("INPUT", input_count, "#54c7ec")]
+    layers += [(f"HIDDEN {i+1}", units, "#9b8cff") for i in range(hidden_layers)]
+    layers += [("OUTPUT", 1, "#55dfa8")]
+    width, height = max(760, 180*len(layers)), 380
+    xs = [80+i*(width-160)/(len(layers)-1) for i in range(len(layers))]
+    points, body = [], []
+    for i, (name, total, color) in enumerate(layers):
+        shown = min(total, 8)
+        ys = [185+(j-(shown-1)/2)*min(34,210/max(shown,1)) for j in range(shown)]
+        current = [(xs[i], y) for y in ys]
+        points.append(current)
+        body.append(_label(xs[i], 83, name, color, 12, 800))
+        for j, y in enumerate(ys):
+            body.append(f'<circle cx="{xs[i]}" cy="{y}" r="10" fill="#10243a" stroke="{color}" stroke-width="2.2"/><circle cx="{xs[i]}" cy="{y}" r="3" fill="{color}"/>')
+        desc = f"{total} neuron" if total == 1 else f"{total} neurons"
+        if shown < total:
+            desc += f" ({shown} illustrated)"
+        body.append(_label(xs[i], 330, desc, "#a9bed2", 10, 500))
+    edges = []
+    for left, right in zip(points, points[1:]):
+        for x1,y1 in left:
+            for x2,y2 in right:
+                edges.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#76b9e8" stroke-width="1" opacity=".35"/>')
+    body.insert(0, "".join(edges))
+    body.append(_label(width/2, 360, "Every line is a trainable connection (weight); dots are individual neurons.", "#8da9c2", 10, 500))
+    return _shell(width,height,title,subtitle,"".join(body))
+
+def _cnn(input_count, units, sequence_length):
+    width,height=940,370
+    stages=[
+      ("INPUT WINDOW",f"{sequence_length} time steps × {input_count} sensors","#54c7ec"),
+      ("CONV1D #1",f"{input_count} → {max(16,units)} channels · kernel 3","#9b8cff"),
+      ("CONV1D #2",f"{max(16,units)} feature maps · kernel 3","#9b8cff"),
+      ("GLOBAL AVG POOL","Compress time dimension","#e9b96e"),
+      ("DENSE OUTPUT","1 logit → sigmoid probability","#55dfa8")]
+    xs=[100,285,470,655,840]; body=[]
+    for i,((name,detail,color),x) in enumerate(zip(stages,xs)):
+        if i: body.append(f'<path d="M{xs[i-1]+55} 180 H{x-58} m-10 -6 l10 6 -10 6" stroke="#76b9e8" stroke-width="2" fill="none"/>')
+        if i==0:
+            for j in range(5): body.append(f'<rect x="{x-35+j*5}" y="{135-j*3}" width="62" height="90" rx="5" fill="#54c7ec" fill-opacity=".1" stroke="{color}"/>')
+        elif i in (1,2):
+            body.append(f'<rect x="{x-43}" y="125" width="86" height="110" rx="9" fill="none" stroke="{color}"/>')
+            for j in range(7): body.append(f'<rect x="{x-30+j*9}" y="137" width="5" height="86" rx="2" fill="{color}" opacity=".7"/>')
+        elif i==3:
+            for j in range(5): body.append(f'<circle cx="{x-22+j*11}" cy="180" r="5" fill="{color}"/>')
+        else: body.append(f'<circle cx="{x}" cy="180" r="18" fill="#10243a" stroke="{color}" stroke-width="3"/><circle cx="{x}" cy="180" r="6" fill="{color}"/>')
+        body += [_label(x,95,name,color,10,800),_label(x,270,detail,"#b5c8d8",9,500)]
+    body.append(_label(width/2,330,"Convolution filters learn local patterns across time; channels are learned feature maps.","#8da9c2",10,500))
+    return _shell(width,height,"1D Convolutional Neural Network","Actual Phase-03 CNN: two Conv1D blocks → adaptive average pooling → dense binary output.","".join(body))
+
+def _lstm(input_count, units, hidden_layers, sequence_length):
+    width,height=940,410; xs=[145,390,635]; body=[]
+    for i,x in enumerate(xs):
+        body.append(f'<rect x="{x-82}" y="112" width="164" height="185" rx="14" fill="#132d45" stroke="#9b8cff" stroke-width="1.5"/>')
+        body.append(_label(x,92,f"TIME STEP t+{i}","#69d2ff",10,800))
+        for j,(name,color) in enumerate([("FORGET GATE","#e9b96e"),("INPUT GATE","#54c7ec"),("OUTPUT GATE","#55dfa8")]):
+            y=140+j*43
+            body.append(f'<rect x="{x-58}" y="{y}" width="116" height="29" rx="7" fill="{color}" fill-opacity=".13" stroke="{color}"/>')
+            body.append(_label(x,y+19,name,color,9,800))
+        body.append(f'<path d="M{x-57} 277 H{x+57}" stroke="#9b8cff" stroke-width="2"/>')
+        body.append(_label(x,292,"CELL STATE cₜ","#d8cfff",9,700))
+        if i<2: body.append(f'<path d="M{x+84} 205 H{xs[i+1]-88} m-10 -6 l10 6 -10 6" stroke="#76b9e8" stroke-width="2" fill="none"/>')
+    body += [_label(145,345,f"Input: {sequence_length} × {input_count}","#b5c8d8",10,500),_label(390,345,f"Hidden size: {units}","#b5c8d8",10,500),_label(635,345,f"Stacked layers: {hidden_layers}","#b5c8d8",10,500)]
+    body.append(f'<path d="M720 205 H795" stroke="#55dfa8" stroke-width="2"/><circle cx="830" cy="205" r="19" fill="#10243a" stroke="#55dfa8" stroke-width="3"/><circle cx="830" cy="205" r="6" fill="#55dfa8"/>')
+    body.append(_label(830,250,"DENSE OUTPUT","#55dfa8",9,800))
+    body.append(_label(width/2,385,"Cell state carries long-term context; hidden state carries recurrent output.","#8da9c2",10,500))
+    return _shell(width,height,"Long Short-Term Memory Network","Recurrent cells with input, forget and output gates plus persistent cell state.","".join(body))
+
+def _knn(input_count):
+    body=[f'<rect x="45" y="115" width="150" height="95" rx="12" fill="#132d45" stroke="#54c7ec"/>',_label(120,153,"SENSOR VECTOR","#54c7ec",11,800),_label(120,178,f"{input_count} features")]
+    body.append('<path d="M195 162 H275 m-10 -6 l10 6 -10 6" stroke="#76b9e8" stroke-width="2" fill="none"/>')
+    for x,y,name,color in [(390,120,"N1","#55dfa8"),(445,105,"N2","#e9b96e"),(500,140,"N3","#55dfa8"),(390,205,"N4","#e9b96e"),(470,220,"N5","#55dfa8")]:
+        body += [f'<line x1="275" y1="162" x2="{x}" y2="{y}" stroke="#76b9e8" opacity=".4"/>',f'<circle cx="{x}" cy="{y}" r="17" fill="#10243a" stroke="{color}" stroke-width="2.5"/>',_label(x,y+4,name,color,9,800)]
+    body += [_label(445,270,"Nearest reference samples","#b5c8d8",10,500),'<path d="M530 162 H625 m-10 -6 l10 6 -10 6" stroke="#76b9e8" stroke-width="2" fill="none"/>','<rect x="630" y="115" width="175" height="95" rx="12" fill="#132d45" stroke="#55dfa8"/>',_label(717,153,"WEIGHTED VOTE","#55dfa8",11,800),_label(717,178,"Failure probability")]
+    return _shell(850,340,"K-Nearest Neighbours","KNN is a classical ML algorithm, not a neural network; this shows distance search and voting.","".join(body))
+
+def architecture_diagram(architecture="ANN", *, input_features=52, hidden_units=64, hidden_layers=2, sequence_length=12):
+    """Render the selected model's real layer/cell structure and neuron counts."""
+    selected=architecture if architecture in {"ANN","DNN","CNN","LSTM","KNN"} else "ANN"
+    features=max(1,int(input_features)); units=max(4,int(hidden_units)); layers=1 if selected=="ANN" else max(1,int(hidden_layers)); seq=max(2,int(sequence_length))
+    if selected in {"ANN","DNN"}:
+        title="Artificial Neural Network" if selected=="ANN" else "Deep Neural Network"
+        subtitle=f"{features} sensor inputs → {layers} hidden layer(s) × {units} neurons → 1 sigmoid output. Dense layers are fully connected."
+        svg=_dense(features,units,layers,title,subtitle)
+    elif selected=="CNN": svg=_cnn(features,units,seq)
+    elif selected=="LSTM": svg=_lstm(features,units,layers,seq)
+    else: svg=_knn(features)
     st.markdown(f"""
-<section class="ps03-model-map" aria-label="{html.escape(selected)} model architecture">
-  <div class="ps03-map-head"><div>
-    <div class="ps03-map-kicker">LIVE ARCHITECTURE VIEW · {html.escape(selected)}</div>
-    <h3>{html.escape(kind)}</h3><p>{html.escape(summary)}</p>
-  </div><div class="ps03-map-chip">{html.escape(selected)} SELECTED</div></div>
-  <div class="ps03-model-flow">{flow}</div>
-  <div class="ps03-map-foot"><span class="ps03-live-dot"></span>{html.escape(note)}</div>
-</section>
+<div class="ps03-architecture-card">
+ <div class="ps03-architecture-header"><div><div class="ps03-architecture-kicker">NEURON-LEVEL ARCHITECTURE · {html.escape(selected)}</div><div class="ps03-architecture-title">{html.escape(selected)} model structure</div></div><span class="ps03-architecture-chip">{html.escape(selected)} SELECTED</span></div>
+ {svg}
+ <div class="ps03-architecture-legend"><span><i class="ps03-dot ps03-input"></i>Input</span><span><i class="ps03-dot ps03-hidden"></i>Hidden / feature processing</span><span><i class="ps03-dot ps03-output"></i>Output</span><span class="ps03-legend-note">Actual layer sizes are labelled; large dense layers use representative dots for readability.</span></div>
+</div>
 <style>
-.ps03-model-map{{margin:.75rem 0 1.25rem;padding:1.15rem 1.2rem;border:1px solid rgba(100,190,255,.24);border-radius:20px;background:linear-gradient(135deg,rgba(13,35,57,.92),rgba(24,24,51,.86));box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(14px)}}
-.ps03-map-head{{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}}
-.ps03-map-kicker{{font:800 .62rem ui-monospace,monospace;letter-spacing:.17em;color:#69d2ff;margin-bottom:.42rem}}
-.ps03-map-head h3{{font-size:1.05rem;line-height:1.3;margin:0;color:#f2f8ff}}
-.ps03-map-head p{{font-size:.78rem;line-height:1.55;color:#a9bed2;margin:.4rem 0 0;max-width:760px}}
-.ps03-map-chip{{flex:0 0 auto;border:1px solid rgba(102,211,255,.38);border-radius:999px;padding:.42rem .7rem;color:#8ce1ff;background:rgba(39,141,190,.12);font:800 .58rem ui-monospace,monospace;letter-spacing:.1em}}
-.ps03-model-flow{{display:flex;align-items:stretch;gap:.4rem}}
-.ps03-stage{{flex:1;min-width:0;min-height:112px;padding:.82rem .72rem;border:1px solid rgba(102,190,255,.25);border-radius:13px;background:linear-gradient(145deg,rgba(32,91,125,.3),rgba(55,47,105,.24));display:flex;flex-direction:column;justify-content:center;gap:.38rem;transition:transform .2s,border-color .2s,box-shadow .2s}}
-.ps03-stage:hover{{transform:translateY(-3px);border-color:rgba(110,220,255,.65);box-shadow:0 8px 24px rgba(30,160,220,.12)}}
-.ps03-stage small{{font:800 .58rem ui-monospace,monospace;letter-spacing:.1em;color:#72d8ff}}
-.ps03-stage b{{font-size:.83rem;line-height:1.3;color:#f2f8ff}}
-.ps03-stage span{{font-size:.68rem;line-height:1.4;color:#a9bed2}}
-.ps03-arrow{{align-self:center;flex:0 0 auto;color:#68d4ff;font-size:1.5rem;text-shadow:0 0 14px rgba(72,190,255,.7);animation:ps03Arrow 1.8s ease-in-out infinite}}
-.ps03-map-foot{{display:flex;align-items:center;gap:.5rem;margin-top:.9rem;color:#7fabc6;font:700 .58rem ui-monospace,monospace;letter-spacing:.1em}}
-.ps03-live-dot{{width:7px;height:7px;border-radius:50%;background:#67e8b5;box-shadow:0 0 12px #67e8b5;animation:ps03Live 1.6s ease-in-out infinite}}
-@keyframes ps03Arrow{{50%{{transform:translateX(3px);opacity:.55}}}}
-@keyframes ps03Live{{50%{{opacity:.4;transform:scale(.8)}}}}
-@media(max-width:760px){{.ps03-map-head{{flex-direction:column}}.ps03-model-flow{{display:grid;grid-template-columns:1fr}}.ps03-stage{{min-height:76px}}.ps03-arrow{{justify-self:center;transform:rotate(90deg)}}}}
-@media(prefers-reduced-motion:reduce){{.ps03-model-map *{{animation:none!important;transition:none!important}}}}
+.ps03-architecture-card{{margin:.8rem 0 1.35rem;padding:1.1rem 1.15rem;border:1px solid rgba(100,190,255,.25);border-radius:20px;background:linear-gradient(135deg,rgba(13,35,57,.94),rgba(24,24,51,.9));box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(14px)}}
+.ps03-architecture-header{{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}}
+.ps03-architecture-kicker{{font:800 .62rem ui-monospace,monospace;letter-spacing:.16em;color:#69d2ff;margin-bottom:.35rem}}
+.ps03-architecture-title{{font-size:1.03rem;font-weight:800;color:#f2f8ff}}
+.ps03-architecture-chip{{border:1px solid rgba(102,211,255,.38);border-radius:999px;padding:.4rem .68rem;color:#8ce1ff;background:rgba(39,141,190,.12);font:800 .58rem ui-monospace,monospace;white-space:nowrap}}
+.ps03-architecture-legend{{display:flex;align-items:center;flex-wrap:wrap;gap:.9rem;margin-top:.65rem;color:#b5c8d8;font-size:.72rem}}
+.ps03-architecture-legend span{{display:inline-flex;align-items:center;gap:.35rem}}
+.ps03-dot{{display:inline-block;width:9px;height:9px;border-radius:50%}}.ps03-input{{background:#54c7ec}}.ps03-hidden{{background:#9b8cff}}.ps03-output{{background:#55dfa8}}.ps03-legend-note{{color:#819db5;font-size:.65rem}}
+@media(max-width:640px){{.ps03-architecture-card{{padding:.8rem}}.ps03-architecture-chip{{font-size:.5rem}}}}
 </style>
 """, unsafe_allow_html=True)
