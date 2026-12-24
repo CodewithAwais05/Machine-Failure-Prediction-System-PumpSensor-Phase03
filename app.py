@@ -12,7 +12,7 @@ Main dashboard pages include:
   Run History             inspect previous pipeline and model-training runs.
   Train / Compare Models  train and compare classical Scikit-learn classifiers.
   Deep Learning / Phase-03
-                          train and evaluate ANN, DNN, CNN and LSTM architectures,
+                          train and evaluate ANN, DNN and LSTM architectures,
                           with KNN available as a classical ML benchmark.
   Manual Prediction       generate a prediction from manually entered sensor values.
   CSV Prediction          score multiple sensor records from an uploaded CSV.

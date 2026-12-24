@@ -230,7 +230,7 @@ def render_phase03_view() -> None:
     hero3d.render(palette=PALETTES[active_theme], page="phase03", height=390)
 
     st.caption(
-        "CPU-first ANN, CNN, LSTM and DNN neural training plus KNN "
+        "CPU-first ANN, LSTM and DNN neural training plus KNN "
         "benchmarking, using the Phase-02 24-hour early-warning label."
     )
 
@@ -289,7 +289,6 @@ def render_phase03_view() -> None:
         key="phase03_architecture",
         format_func=lambda name: {
             "ANN": "ANN · Artificial Neural Network",
-            "CNN": "CNN · 1D Convolutional Neural Network",
             "KNN": "KNN · K-Nearest Neighbours",
             "LSTM": "LSTM · Long Short-Term Memory",
             "DNN": "DNN · Deep Neural Network",
@@ -351,12 +350,12 @@ def render_phase03_view() -> None:
             )
 
             sequence_length = st.selectbox(
-                "CNN / LSTM sequence length",
+                "LSTM sequence length",
                 [6, 12, 24, 48],
                 index=1,
                 help=(
                     "Number of trailing, same-partition sensor "
-                    "rows per CNN/LSTM example."
+                    "rows per LSTM example."
                 ),
             )
 
@@ -575,7 +574,7 @@ def render_phase03_view() -> None:
 
     else:
         st.info(
-            "No Phase-03 artifacts are saved yet. Train an ANN, CNN, KNN, LSTM or DNN above to create a versioned model."
+            "No Phase-03 artifacts are saved yet. Train an ANN, KNN, LSTM or DNN above to create a versioned model."
         )
 
     if models:
@@ -590,7 +589,7 @@ def render_phase03_view() -> None:
         model_path = chosen["path"]
         arch = chosen["architecture"]
 
-        if arch in ("CNN", "LSTM"):
+        if arch == "LSTM":
 
             lstm_metadata_path = (
                 PHASE03_DIR / chosen["version"] / "metadata.json"

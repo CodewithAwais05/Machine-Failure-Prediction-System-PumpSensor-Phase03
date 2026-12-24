@@ -40,7 +40,7 @@ from src.mlflow_tracking import log_phase03_run, log_phase03_trial
 DEVICE = torch.device("cpu")
 PHASE03_DIR = config.BASE_DIR / "outputs" / "phase03_models"
 LATEST_FILE = PHASE03_DIR / "latest.json"
-ARCHITECTURES = ("ANN", "CNN", "KNN", "LSTM", "DNN")
+ARCHITECTURES = ("ANN", "KNN", "LSTM", "DNN")
 
 
 @dataclass
@@ -71,25 +71,6 @@ class DenseClassifier(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.layers(x).squeeze(-1)
-
-
-class CNNClassifier(nn.Module):
-    """1D convolutional classifier over chronological sensor windows."""
-    def __init__(self, input_size: int, hidden_units: int, dropout: float):
-        super().__init__()
-        channels = max(16, hidden_units)
-        self.features = nn.Sequential(
-            nn.Conv1d(input_size, channels, kernel_size=3, padding=1),
-            nn.BatchNorm1d(channels),
-            nn.GELU(),
-            nn.Conv1d(channels, channels, kernel_size=3, padding=1),
-            nn.GELU(),
-            nn.AdaptiveAvgPool1d(1),
-        )
-        self.classifier = nn.Sequential(nn.Flatten(), nn.Dropout(dropout), nn.Linear(channels, 1))
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.classifier(self.features(x.transpose(1, 2))).squeeze(-1)
 
 
 class LSTMClassifier(nn.Module):
@@ -227,8 +208,6 @@ def _model(arch: str, n_features: int, cfg: TrainingConfig) -> nn.Module:
         return DenseClassifier(n_features, cfg.hidden_units, 1, cfg.dropout)
     if arch == "DNN":
         return DenseClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
-    if arch == "CNN":
-        return CNNClassifier(n_features, cfg.hidden_units, cfg.dropout)
     if arch == "LSTM":
         return LSTMClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
     raise ValueError(f"Unsupported architecture: {arch}")
@@ -237,7 +216,7 @@ def _model(arch: str, n_features: int, cfg: TrainingConfig) -> nn.Module:
 def _predict_nn(model: nn.Module, x: np.ndarray, y: np.ndarray, bounds: tuple[int, int],
                 arch: str, seq_len: int, batch_size: int) -> tuple[np.ndarray, np.ndarray, float]:
     start, stop = bounds
-    if arch in ("CNN", "LSTM"):
+    if arch == "LSTM":
         ds = WindowDataset(x, y, start, stop, seq_len)
         indices = ds.indices
         loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
@@ -381,7 +360,7 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
     arch = cfg.architecture
     if arch == "KNN":
         return _train_knn(cfg, data)
-    if arch in ("CNN", "LSTM"):
+    if arch == "LSTM":
         tr = WindowDataset(x, y, *train_bounds, cfg.sequence_length)
         va = WindowDataset(x, y, *val_bounds, cfg.sequence_length)
         train_loader = DataLoader(tr, batch_size=cfg.batch_size, shuffle=True)
@@ -446,7 +425,7 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
         }
 
     common_offset = cfg.sequence_length - 1
-    nn_test_bounds = test_bounds if arch in ("CNN", "LSTM") else (test_bounds[0] + common_offset, test_bounds[1])
+    nn_test_bounds = test_bounds if arch == "LSTM" else (test_bounds[0] + common_offset, test_bounds[1])
     y_test, probabilities, inference_seconds = _predict_nn(model, x, y, nn_test_bounds, arch,
                                                             cfg.sequence_length, cfg.batch_size)
     nn_metrics = _metrics(y_test, probabilities)
@@ -635,10 +614,10 @@ def load_model(path: str | Path) -> tuple[Any, dict[str, Any], dict[str, Any]]:
 def predict_rows(path: str | Path, rows: pd.DataFrame) -> np.ndarray:
     model, metadata, prep = load_model(path)
     features = metadata["features"]
-    if metadata["architecture"] in ("CNN", "LSTM") and config.TIME_COL in rows.columns:
+    if metadata["architecture"] == "LSTM" and config.TIME_COL in rows.columns:
         timestamps = pd.to_datetime(rows[config.TIME_COL], errors="coerce")
         if timestamps.isna().any() or not timestamps.is_monotonic_increasing:
-            raise ValueError("CNN/LSTM CSV timestamps must be valid and in chronological order.")
+            raise ValueError("LSTM CSV timestamps must be valid and in chronological order.")
     missing = [c for c in features if c not in rows]
     if missing:
         raise ValueError(f"Input is missing sensor feature columns: {missing}")
@@ -646,7 +625,7 @@ def predict_rows(path: str | Path, rows: pd.DataFrame) -> np.ndarray:
     x = prep["scaler"].transform(prep["imputer"].transform(raw)).astype(np.float32)
     if metadata["architecture"] == "KNN":
         return model.predict_proba(x)[:, 1]
-    if metadata["architecture"] in ("CNN", "LSTM"):
+    if metadata["architecture"] == "LSTM":
         length = int(metadata["config"]["sequence_length"])
         if len(x) < length:
             raise ValueError(f"{metadata['architecture']} needs at least {length} chronological sensor rows; received {len(x)}.")

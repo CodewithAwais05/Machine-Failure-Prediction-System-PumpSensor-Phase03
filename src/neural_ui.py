@@ -81,29 +81,6 @@ def _dense(input_count, units, hidden_layers, title, subtitle):
     ))
     return _shell(width, height, title, subtitle, "".join(body))
 
-def _cnn(input_count, units, sequence_length):
-    width,height=940,370
-    stages=[
-      ("INPUT WINDOW",f"{sequence_length} time steps × {input_count} sensors","#54c7ec"),
-      ("CONV1D #1",f"{input_count} → {max(16,units)} channels · kernel 3","#9b8cff"),
-      ("CONV1D #2",f"{max(16,units)} feature maps · kernel 3","#9b8cff"),
-      ("GLOBAL AVG POOL","Compress time dimension","#e9b96e"),
-      ("DENSE OUTPUT","1 logit → sigmoid probability","#55dfa8")]
-    xs=[100,285,470,655,840]; body=[]
-    for i,((name,detail,color),x) in enumerate(zip(stages,xs)):
-        if i: body.append(f'<path d="M{xs[i-1]+55} 180 H{x-58} m-10 -6 l10 6 -10 6" stroke="#76b9e8" stroke-width="2" fill="none"/>')
-        if i==0:
-            for j in range(5): body.append(f'<rect x="{x-35+j*5}" y="{135-j*3}" width="62" height="90" rx="5" fill="#54c7ec" fill-opacity=".1" stroke="{color}"/>')
-        elif i in (1,2):
-            body.append(f'<rect x="{x-43}" y="125" width="86" height="110" rx="9" fill="none" stroke="{color}"/>')
-            for j in range(7): body.append(f'<rect x="{x-30+j*9}" y="137" width="5" height="86" rx="2" fill="{color}" opacity=".7"/>')
-        elif i==3:
-            for j in range(5): body.append(f'<circle cx="{x-22+j*11}" cy="180" r="5" fill="{color}"/>')
-        else: body.append(f'<circle cx="{x}" cy="180" r="18" fill="#10243a" stroke="{color}" stroke-width="3"/><circle cx="{x}" cy="180" r="6" fill="{color}"/>')
-        body += [_label(x,95,name,color,10,800),_label(x,270,detail,"#b5c8d8",9,500)]
-    body.append(_label(width/2,330,"Convolution filters learn local patterns across time; channels are learned feature maps.","#8da9c2",10,500))
-    return _shell(width,height,"1D Convolutional Neural Network","Actual Phase-03 CNN: two Conv1D blocks → adaptive average pooling → dense binary output.","".join(body))
-
 def _lstm(input_count, units, hidden_layers, sequence_length):
     width,height=940,410; xs=[145,390,635]; body=[]
     for i,x in enumerate(xs):
@@ -132,14 +109,13 @@ def _knn(input_count):
 
 def architecture_diagram(architecture="ANN", *, input_features=52, hidden_units=64, hidden_layers=2, sequence_length=12):
     """Render the selected model's real layer/cell structure and neuron counts."""
-    selected=architecture if architecture in {"ANN","DNN","CNN","LSTM","KNN"} else "ANN"
+    selected=architecture if architecture in {"ANN","DNN","LSTM","KNN"} else "ANN"
     features=max(1,int(input_features)); units=max(4,int(hidden_units)); layers=1 if selected=="ANN" else max(1,int(hidden_layers)); seq=max(2,int(sequence_length))
     if selected in {"ANN","DNN"}:
         title="Artificial Neural Network" if selected=="ANN" else "Deep Neural Network"
         subtitle=f"{features} sensor inputs → {layers} hidden layer(s) × {units} neurons → 1 sigmoid output. Dense layers are fully connected."
         svg=_dense(features,units,layers,title,subtitle)
-    elif selected=="CNN": svg=_cnn(features,units,seq)
-    elif selected=="LSTM": svg=_lstm(features,units,layers,seq)
+        elif selected=="LSTM": svg=_lstm(features,units,layers,seq)
     else: svg=_knn(features)
     st.markdown(f"""
 <div class="ps03-architecture-card">
