@@ -33,19 +33,18 @@ The Phase-03 workflow is CPU-first and includes MLflow experiment tracking. It c
 
 ## Models and architectures
 
-The Phase-03 model selector provides five model choices:
+The Phase-03 model selector provides four model choices:
 
 | Model | Category | Description |
 |---|---|---|
 | **ANN** | Deep Learning | Feed-forward Artificial Neural Network |
 | **DNN** | Deep Learning | Deeper feed-forward neural network with multiple hidden layers |
-| **CNN** | Deep Learning | One-dimensional convolutional neural network for sensor-feature patterns |
 | **LSTM** | Deep Learning | Long Short-Term Memory network for sequential dependencies |
 | **KNN** | Classical ML | K-Nearest Neighbors benchmark based on nearby observations |
 
 **Important:** KNN is a classical machine-learning algorithm, not a neural network. It is included as a comparative baseline alongside the PyTorch architectures.
 
-The dashboard displays a model-faithful architecture diagram for the selected model. ANN/DNN show individual input, hidden and output neurons with fully connected weighted links; CNN shows the two Conv1D feature-extraction blocks, pooling and dense output; LSTM shows recurrent cells and their input, forget and output gates. Dense diagrams render every configured input, hidden and output neuron, together with every fully connected weight link. KNN is shown as a neighbour-search and voting workflow, not as a neural network.
+The dashboard displays a model-faithful architecture diagram for the selected model. ANN/DNN show individual input, hidden and output neurons with fully connected weighted links, while LSTM shows recurrent cells and their input, forget and output gates. Dense diagrams render every configured input, hidden and output neuron, together with every fully connected weight link. KNN is shown as a neighbour-search and voting workflow, not as a neural network.
 
 ## System workflow
 
@@ -60,10 +59,10 @@ Chronological / event-based split
               |
               v
 Select model architecture
-       _______|________________________
-      |       |       |       |        |
-      ANN     DNN     CNN     LSTM     KNN
-      |       |       |       |        |
+       _______|__________________
+      |       |       |          |
+      ANN     DNN     LSTM       KNN
+      |       |       |          |
       |       PyTorch training          |
       |       and validation            |
       |_________________________________|
@@ -116,9 +115,9 @@ Configure the tracking URI and any required authentication values for your MLflo
 
 Phase 03 is presented through the PumpSensor Streamlit application. Its deep-learning view includes:
 
-- Model architecture selection (ANN, DNN, CNN, LSTM and KNN).
+- Model architecture selection (ANN, DNN, LSTM and KNN).
 - Neuron-level ANN/DNN diagrams with input, hidden and output layers, individual neuron nodes and weighted connections.
-- Model-specific CNN feature-map and LSTM gate/cell diagrams; KNN is visualized separately as a classical ML workflow.
+- Model-specific LSTM gate/cell diagrams; KNN is visualized separately as a classical ML workflow.
 - Training configuration controls.
 - Training and validation monitoring.
 - Held-out model comparison.
@@ -206,7 +205,7 @@ For local use, ensure the configured API and processed Phase-02 training data ar
 |---|---|---|
 | **01** | API extraction, ETL, data validation, preprocessing and EDA | [Phase-01 repository](https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor) |
 | **02** | Scikit-learn model training, validation, evaluation and prediction | [Phase-02 repository](https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor-Phase02) |
-| **03 — This repository** | PyTorch ANN, DNN, CNN, LSTM and KNN benchmarking with MLflow | Current repository |
+| **03 — This repository** | PyTorch ANN, DNN and LSTM, plus KNN benchmarking with MLflow | Current repository |
 
 ## Limitations and responsible use
 
