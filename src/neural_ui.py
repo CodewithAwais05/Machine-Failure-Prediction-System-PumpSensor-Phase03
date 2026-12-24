@@ -115,7 +115,7 @@ def architecture_diagram(architecture="ANN", *, input_features=52, hidden_units=
         title="Artificial Neural Network" if selected=="ANN" else "Deep Neural Network"
         subtitle=f"{features} sensor inputs → {layers} hidden layer(s) × {units} neurons → 1 sigmoid output. Dense layers are fully connected."
         svg=_dense(features,units,layers,title,subtitle)
-        elif selected=="LSTM": svg=_lstm(features,units,layers,seq)
+    elif selected=="LSTM": svg=_lstm(features,units,layers,seq)
     else: svg=_knn(features)
     st.markdown(f"""
 <div class="ps03-architecture-card">
