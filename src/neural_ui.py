@@ -276,12 +276,14 @@ def _three_d_html(payload):
 button{background:#172e49;color:#cfe8ff;border:1px solid #456783;border-radius:8px;padding:7px 11px;font-size:12px;cursor:pointer}
 button.active{background:#12658a;border-color:#65d4ff;color:white}button:hover{border-color:#83dfff}
 .note{margin-left:auto;color:#8da9c2;font-size:11px}#stage{height:520px;position:relative;touch-action:pan-y}
+.panel:fullscreen{width:100vw;height:100vh;border:0;border-radius:0;display:flex;flex-direction:column;background:#0d1729}
+.panel:fullscreen #stage{height:auto;flex:1;min-height:0}
 canvas{display:block;width:100%;height:100%}.legend{padding:9px 14px;color:#8da9c2;font-size:11px;border-top:1px solid #29445f}
 #fallback{display:none;padding:35px;text-align:center;color:#f4c27b}
 </style></head><body><div class="panel">
 <div class="toolbar">
 <button id="auto" class="active">Auto rotate: On</button><button id="labels" class="active">Labels: On</button>
-<button id="links" class="active">Connections: On</button><button id="reset">Reset view</button>
+<button id="links" class="active">Connections: On</button><button id="reset">Reset view</button><button id="fullscreen">⛶ Full screen</button>
 <span class="note">Drag to rotate · Scroll to zoom</span></div>
 <div id="stage"><div id="fallback">3D view could not load. Check that the browser can access the Three.js CDN.</div></div>
 <div class="legend">Cyan: input features · Violet: hidden neurons · Green: output · Representative nodes are shown; true layer sizes are labelled.</div>
