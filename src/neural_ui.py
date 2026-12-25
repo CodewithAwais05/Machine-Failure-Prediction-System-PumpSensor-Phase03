@@ -64,6 +64,48 @@ def _shell(width, height, title, subtitle, body):
       {body}</svg>"""
 
 
+
+def _svg_viewer_html(svg: str) -> str:
+    """Fullscreen-capable, pannable and zoomable 2D architecture viewer."""
+    return f"""<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#0d1729;color:#dbeafe;font-family:Inter,Segoe UI,sans-serif}}
+.viewer{{height:540px;border:1px solid #315477;border-radius:16px;overflow:hidden;background:linear-gradient(140deg,#10243a,#171b3b);display:flex;flex-direction:column}}
+.toolbar{{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #29445f}}
+button{{background:#172e49;color:#cfe8ff;border:1px solid #456783;border-radius:8px;padding:7px 11px;font-size:12px;cursor:pointer}}
+button:hover{{border-color:#83dfff}}.hint{{margin-left:auto;color:#8da9c2;font-size:11px}}
+.viewport{{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}}
+.viewport.dragging{{cursor:grabbing}}svg{{width:100%;height:100%;object-fit:contain;transform-origin:center center;user-select:none}}
+.viewer:fullscreen{{height:100vh;width:100vw;border:0;border-radius:0;background:#0d1729}}
+.viewer:fullscreen .viewport{{padding:2vh 2vw}}
+@media(max-width:650px){{.viewer{{height:430px}}.hint{{width:100%;margin-left:0}}}}
+</style></head><body>
+<div class="viewer" id="viewer">
+<div class="toolbar">
+<button id="full">⛶ Full screen</button><button id="minus">− Zoom</button><button id="plus">＋ Zoom</button><button id="reset">Reset view</button>
+<span class="hint">Drag to pan · Scroll to zoom · Full-screen for detailed inspection</span>
+</div>
+<div class="viewport" id="viewport"><div id="drawing" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">{svg}</div></div>
+</div>
+<script>
+const viewer=document.getElementById('viewer'),vp=document.getElementById('viewport'),drawing=document.getElementById('drawing');
+let scale=1,x=0,y=0,drag=false,sx=0,sy=0;
+function paint(){{drawing.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';drawing.style.transformOrigin='center center'}}
+function zoom(f){{scale=Math.max(.55,Math.min(3.5,scale*f));paint()}}
+document.getElementById('plus').onclick=()=>zoom(1.2);
+document.getElementById('minus').onclick=()=>zoom(1/1.2);
+document.getElementById('reset').onclick=()=>{{scale=1;x=0;y=0;paint()}};
+document.getElementById('full').onclick=async()=>{{try{{if(!document.fullscreenElement)await viewer.requestFullscreen();else await document.exitFullscreen()}}catch(e){{console.warn('Fullscreen unavailable',e)}}}};
+document.addEventListener('fullscreenchange',()=>{{document.getElementById('full').textContent=document.fullscreenElement?'⤢ Exit full screen':'⛶ Full screen'}});
+vp.addEventListener('pointerdown',e=>{{drag=true;sx=e.clientX-x;sy=e.clientY-y;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)}});
+vp.addEventListener('pointermove',e=>{{if(!drag)return;x=e.clientX-sx;y=e.clientY-sy;paint()}});
+vp.addEventListener('pointerup',()=>{{drag=false;vp.classList.remove('dragging')}});
+vp.addEventListener('pointercancel',()=>{{drag=false;vp.classList.remove('dragging')}});
+vp.addEventListener('wheel',e=>{{e.preventDefault();zoom(e.deltaY<0?1.08:1/1.08)}},{{passive:false}});
+</script></body></html>"""
+
+
 def _dense_svg(input_features, units, hidden_layers, title, subtitle):
     """Draw a sparse, labeled representative view while reporting true sizes."""
     names = [str(name) for name in input_features]
@@ -303,6 +345,8 @@ try{
  document.getElementById('labels').onclick=e=>{showLabels=!showLabels;groups.forEach(g=>g.visible=showLabels);e.target.textContent='Labels: '+(showLabels?'On':'Off');e.target.classList.toggle('active',showLabels)};
  document.getElementById('links').onclick=e=>{showLinks=!showLinks;lineObjects.forEach(g=>g.visible=showLinks);particles.forEach(g=>g.dot.visible=showLinks);e.target.textContent='Connections: '+(showLinks?'On':'Off');e.target.classList.toggle('active',showLinks)};
  document.getElementById('reset').onclick=()=>{camera.position.set(0,3.5,19);controls.target.set(0,0,0);controls.update()};
+  document.getElementById('fullscreen').onclick=async()=>{try{if(!document.fullscreenElement)await document.querySelector('.panel').requestFullscreen();else await document.exitFullscreen()}catch(err){console.warn('Fullscreen unavailable',err)}};
+  document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreen').textContent=document.fullscreenElement?'⤢ Exit full screen':'⛶ Full screen'});
  const clock=new THREE.Clock();let frame=0;
  function animate(){frame=requestAnimationFrame(animate);const t=clock.getElapsedTime();controls.update();particles.forEach(o=>{const u=(t*.22+o.phase)%1;o.dot.position.lerpVectors(o.p,o.q,u)});renderer.render(scene,camera)}
  animate();
@@ -348,10 +392,10 @@ def architecture_diagram(
         svg = _dense_svg(features, units, layers, title, subtitle)
         view_2d, view_3d = st.tabs(["2D · Academic diagram", "3D · Interactive architecture"])
         with view_2d:
-            st.markdown(
-                '<div class="ps03-architecture-card" style="padding:.5rem .7rem">'
-                + svg + "</div>",
-                unsafe_allow_html=True,
+            st.components.v1.html(
+                _svg_viewer_html(svg),
+                height=590,
+                scrolling=False,
             )
         with view_3d:
             st.components.v1.html(
@@ -363,10 +407,10 @@ def architecture_diagram(
             )
     elif selected == "LSTM":
         svg = _lstm(len(features), units, layers, seq)
-        st.markdown(
-            '<div class="ps03-architecture-card" style="padding:.5rem .7rem">'
-            + svg + "</div>",
-            unsafe_allow_html=True,
+        st.components.v1.html(
+            _svg_viewer_html(svg),
+            height=590,
+            scrolling=False,
         )
     else:
         svg = _knn(len(features))
