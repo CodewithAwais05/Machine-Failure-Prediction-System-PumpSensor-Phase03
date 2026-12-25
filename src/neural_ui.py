@@ -218,12 +218,13 @@ canvas{display:block;width:100%;height:100%}.legend{padding:9px 14px;color:#8da9
 <div id="stage"><div id="fallback">3D view could not load. Check that the browser can access the Three.js CDN.</div></div>
 <div class="legend">Cyan: input features · Violet: hidden neurons · Green: output · Representative nodes are shown; true layer sizes are labelled.</div>
 </div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 const cfg=__PAYLOAD__;
 const stage=document.getElementById('stage');
 const fallback=document.getElementById('fallback');
 try{
- const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+ const THREE=await import('three');
  const {OrbitControls}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1729);
  const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,.1,1000);
