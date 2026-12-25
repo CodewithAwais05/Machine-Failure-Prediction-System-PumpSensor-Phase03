@@ -286,6 +286,8 @@ def render_phase03_view() -> None:
     architecture = st.selectbox(
         "Model architecture",
         ARCHITECTURES,
+        index=None,
+        placeholder="Select a model architecture…",
         key="phase03_architecture",
         format_func=lambda name: {
             "ANN": "ANN · Artificial Neural Network",
@@ -293,7 +295,7 @@ def render_phase03_view() -> None:
             "LSTM": "LSTM · Long Short-Term Memory",
             "DNN": "DNN · Deep Neural Network",
         }.get(name, name),
-        help="Choose a model to see its architecture diagram update immediately. KNN is a classical ML algorithm, not a neural network.",
+        help="Select a model first, then train it. Its architecture is displayed only after successful training. KNN is a classical ML algorithm, not a neural network.",
     )
     with st.form("phase03_train_form", border=True):
 
@@ -363,19 +365,15 @@ def render_phase03_view() -> None:
             "Train selected model + compare baselines",
             type="primary",
             width="stretch",
+            disabled=architecture is None,
         )
 
-    # Diagram uses the same controls that configure the next training run.
-    neural_ui.architecture_diagram(
-        architecture,
-        input_features=len(info["features"]),
-        hidden_units=hidden_units,
-        hidden_layers=hidden_layers,
-        sequence_length=sequence_length,
-        feature_names=[sensor_labels.sensor_label(name) for name in info["features"]],
-    )
+    if architecture is None:
+        st.info("Select ANN, DNN, LSTM or KNN above. The architecture visualization will appear only after that model trains successfully.")
 
-    if submitted:
+    if submitted and architecture is not None:
+        # Never leave a previous model's diagram visible while a new run is training.
+        st.session_state.pop("phase03_result", None)
 
         cfg = TrainingConfig(
             architecture=architecture,
@@ -449,6 +447,54 @@ def render_phase03_view() -> None:
                 f"Training could not complete: {exc}",
                 title="Training failed",
             )
+
+    # Show only the architecture belonging to a successful training run in
+    # this session, and only while its model type remains selected.
+    trained_result = st.session_state.get("phase03_result")
+    if (
+        isinstance(trained_result, dict)
+        and trained_result.get("architecture") == architecture
+        and trained_result.get("config")
+    ):
+        trained_config = trained_result["config"]
+        trained_features = trained_result.get("features") or info["features"]
+        st.markdown("### Trained model architecture")
+        st.caption(
+            f"Actual saved run: {trained_result.get('version', 'version unavailable')} · "
+            f"{trained_result.get('architecture')} · "
+            f"{len(trained_features)} input features · "
+            "visualization generated from the successfully trained model configuration."
+        )
+
+        test_metrics = trained_result.get("selected_test_metrics") or {}
+        if test_metrics:
+            metric_columns = st.columns(6)
+            for column, key, label in zip(
+                metric_columns,
+                ("pr_auc", "roc_auc", "precision", "recall", "f1", "accuracy"),
+                ("PR-AUC", "ROC-AUC", "Precision", "Recall", "F1", "Accuracy"),
+            ):
+                value = test_metrics.get(key)
+                column.metric(
+                    label,
+                    "—" if value is None else f"{float(value):.3f}",
+                )
+
+        neural_ui.architecture_diagram(
+            trained_result["architecture"],
+            input_features=len(trained_features),
+            hidden_units=int(trained_config.get("hidden_units", hidden_units)),
+            hidden_layers=int(trained_config.get("hidden_layers", hidden_layers)),
+            sequence_length=int(trained_config.get("sequence_length", sequence_length)),
+            feature_names=[
+                sensor_labels.sensor_label(name) for name in trained_features
+            ],
+        )
+    elif architecture is not None:
+        st.info(
+            f"{architecture} is selected. Train it successfully to generate its "
+            "model-specific architecture visualization. No untrained diagram is shown."
+        )
 
     models = list_models()
 
