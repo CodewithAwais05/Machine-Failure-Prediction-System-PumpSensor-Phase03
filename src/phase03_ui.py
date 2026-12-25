@@ -372,6 +372,7 @@ def render_phase03_view() -> None:
         hidden_units=hidden_units,
         hidden_layers=hidden_layers,
         sequence_length=sequence_length,
+        feature_names=[sensor_labels.sensor_label(name) for name in info["features"]],
     )
 
     if submitted:
