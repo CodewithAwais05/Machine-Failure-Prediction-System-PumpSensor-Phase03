@@ -254,7 +254,7 @@ try{
  const {OrbitControls}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1729);
  const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,.1,1000);
- camera.position.set(0,3.5,15);
+ camera.position.set(0,3.5,19);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
@@ -302,7 +302,7 @@ try{
  document.getElementById('auto').onclick=e=>{auto=!auto;controls.autoRotate=auto;e.target.textContent='Auto rotate: '+(auto?'On':'Off');e.target.classList.toggle('active',auto)};
  document.getElementById('labels').onclick=e=>{showLabels=!showLabels;groups.forEach(g=>g.visible=showLabels);e.target.textContent='Labels: '+(showLabels?'On':'Off');e.target.classList.toggle('active',showLabels)};
  document.getElementById('links').onclick=e=>{showLinks=!showLinks;lineObjects.forEach(g=>g.visible=showLinks);particles.forEach(g=>g.dot.visible=showLinks);e.target.textContent='Connections: '+(showLinks?'On':'Off');e.target.classList.toggle('active',showLinks)};
- document.getElementById('reset').onclick=()=>{camera.position.set(0,3.5,15);controls.target.set(0,0,0);controls.update()};
+ document.getElementById('reset').onclick=()=>{camera.position.set(0,3.5,19);controls.target.set(0,0,0);controls.update()};
  const clock=new THREE.Clock();let frame=0;
  function animate(){frame=requestAnimationFrame(animate);const t=clock.getElapsedTime();controls.update();particles.forEach(o=>{const u=(t*.22+o.phase)%1;o.dot.position.lerpVectors(o.p,o.q,u)});renderer.render(scene,camera)}
  animate();
