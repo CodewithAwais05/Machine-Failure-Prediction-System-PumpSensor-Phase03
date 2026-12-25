@@ -395,7 +395,7 @@ def architecture_diagram(
     features = list(feature_names or [f"Feature {i+1}" for i in range(int(input_features))])
     features = [str(name) for name in features]
     units = max(4, int(hidden_units))
-    layers = max(1, int(hidden_layers)) if selected in {"ANN", "DNN"} else max(1, int(hidden_layers))
+    layers = max(1, int(hidden_layers))
     seq = max(2, int(sequence_length))
 
     st.markdown(
