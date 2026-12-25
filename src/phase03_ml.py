@@ -205,7 +205,7 @@ def _metrics(y: np.ndarray, probs: np.ndarray, threshold: float = 0.5) -> dict[s
 
 def _model(arch: str, n_features: int, cfg: TrainingConfig) -> nn.Module:
     if arch == "ANN":
-        return DenseClassifier(n_features, cfg.hidden_units, 1, cfg.dropout)
+        return DenseClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
     if arch == "DNN":
         return DenseClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
     if arch == "LSTM":
