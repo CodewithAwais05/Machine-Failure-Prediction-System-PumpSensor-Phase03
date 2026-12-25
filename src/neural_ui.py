@@ -248,7 +248,7 @@ try{
  };
  layers.forEach((layer,li)=>{
   const x=(li-(layers.length-1)/2)*3.5;const layerPts=[];
-  const ys=layer.labels.map((_,i)=>(layer.labels.length-1)/2-i)*Math.min(1.05,7.2/Math.max(1,layer.labels.length-1));
+  const ys=layer.labels.map((_,i)=>((layer.labels.length-1)/2-i)*Math.min(1.05,7.2/Math.max(1,layer.labels.length-1)));
   layer.labels.forEach((label,i)=>{
    const p=new THREE.Vector3(x,ys[i],(i%3-1)*.18);layerPts.push(p);
    const mat=new THREE.MeshStandardMaterial({color:layer.color,emissive:layer.color,emissiveIntensity:.26,roughness:.32,metalness:.12});
