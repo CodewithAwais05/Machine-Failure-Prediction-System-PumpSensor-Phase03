@@ -42,6 +42,7 @@ def _dense_svg(input_features, units, hidden_layers, title, subtitle):
     """Draw a sparse, labeled representative view while reporting true sizes."""
     names = [str(name) for name in input_features]
     shown_inputs = names[:10]
+    short_inputs = [name if len(name) <= 25 else name[:22].rstrip() + "…" for name in shown_inputs]
     shown_units = min(max(int(units), 4), 8)
     layer_count = max(1, int(hidden_layers))
     layers = [("INPUT", len(names), "#54c7ec")]
@@ -84,12 +85,16 @@ def _dense_svg(input_features, units, hidden_layers, title, subtitle):
         body.append(_label(x, 91, name, color, 12, 800))
         body.append(_label(x, 111, f"{count:,} actual", "#a9bed2", 10, 600))
         if layer_index == 0:
-            for i, (feature, y) in enumerate(zip(shown_inputs, input_ys)):
+            for i, (feature, short_feature, y) in enumerate(zip(shown_inputs, short_inputs, input_ys)):
                 body.append(
                     f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="#10243a" '
                     f'stroke="{color}" stroke-width="2"/>'
                 )
-                body.append(_label(x - 18, y + 4, feature, "#d8e8f6", 10, 600, "end"))
+                body.append(
+                    f'<text x="{x-18}" y="{y+4}" text-anchor="end" fill="#d8e8f6" '
+                    f'font-family="Inter,Segoe UI,sans-serif" font-size="10" font-weight="600">'
+                    f'<title>{html.escape(feature)}</title>{html.escape(short_feature)}</text>'
+                )
             if len(names) > len(shown_inputs):
                 body.append(_label(x - 18, bottom + 29,
                                    f"+ {len(names)-len(shown_inputs)} more features",
@@ -247,8 +252,8 @@ try{
   layer.labels.forEach((label,i)=>{
    const p=new THREE.Vector3(x,ys[i],(i%3-1)*.18);layerPts.push(p);
    const mat=new THREE.MeshStandardMaterial({color:layer.color,emissive:layer.color,emissiveIntensity:.26,roughness:.32,metalness:.12});
-   const mesh=new THREE.Mesh(new THREE.SphereGeometry(li===layers.length-1?.19:.115,24,18),mat);mesh.position.copy(p);scene.add(mesh);
-   const glow=new THREE.Mesh(new THREE.SphereGeometry(li===layers.length-1?.25:.16,18,14),new THREE.MeshBasicMaterial({color:layer.color,transparent:true,opacity:.08,depthWrite:false}));glow.position.copy(p);scene.add(glow);
+   const mesh=new THREE.Mesh(new THREE.SphereGeometry(li === layers.length - 1 ? 0.19 : 0.115,24,18),mat);mesh.position.copy(p);scene.add(mesh);
+   const glow=new THREE.Mesh(new THREE.SphereGeometry(li === layers.length - 1 ? 0.25 : 0.16,18,14),new THREE.MeshBasicMaterial({color:layer.color,transparent:true,opacity:.08,depthWrite:false}));glow.position.copy(p);scene.add(glow);
    if(li===0||li===layers.length-1){const sprite=makeText(label,layer.color);sprite.position.set(x-(li===0?1.15:-1.45),ys[i],.25);scene.add(sprite);groups.push(sprite);}
    else {const sprite=makeText(label,layer.color);sprite.position.set(x+.82,ys[i],.2);scene.add(sprite);groups.push(sprite);}
   });
@@ -314,18 +319,21 @@ def architecture_diagram(
             f"{units} neurons → 1 sigmoid output. Dense layers are fully connected."
         )
         svg = _dense_svg(features, units, layers, title, subtitle)
-        st.markdown(
-            '<div class="ps03-architecture-card" style="padding:.5rem .7rem">'
-            + svg + "</div>",
-            unsafe_allow_html=True,
-        )
-        st.components.v1.html(
-            _three_d_html({
-                "features": features, "hidden_units": units, "hidden_layers": layers,
-            }),
-            height=590,
-            scrolling=False,
-        )
+        view_2d, view_3d = st.tabs(["2D · Academic diagram", "3D · Interactive architecture"])
+        with view_2d:
+            st.markdown(
+                '<div class="ps03-architecture-card" style="padding:.5rem .7rem">'
+                + svg + "</div>",
+                unsafe_allow_html=True,
+            )
+        with view_3d:
+            st.components.v1.html(
+                _three_d_html({
+                    "features": features, "hidden_units": units, "hidden_layers": layers,
+                }),
+                height=590,
+                scrolling=False,
+            )
     elif selected == "LSTM":
         svg = _lstm(len(features), units, layers, seq)
         st.markdown(
