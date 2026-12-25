@@ -284,7 +284,7 @@ canvas{display:block;width:100%;height:100%}.legend{padding:9px 14px;color:#8da9
 <div class="toolbar">
 <button id="auto" class="active">Auto rotate: On</button><button id="labels" class="active">Labels: On</button>
 <button id="links" class="active">Connections: On</button><button id="reset">Reset view</button><button id="fullscreen">⛶ Full screen</button>
-<span class="note">Drag to rotate · Scroll to zoom</span></div>
+<span id="selection" class="note">Left-drag: rotate · Right-drag: pan · Scroll: zoom · Click a neuron to inspect</span></div>
 <div id="stage"><div id="fallback">3D view could not load. Check that the browser can access the Three.js CDN.</div></div>
 <div class="legend">Cyan: input features · Violet: hidden neurons · Green: output · Representative nodes are shown; true layer sizes are labelled.</div>
 </div>
@@ -302,19 +302,28 @@ try{
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
- const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.autoRotate=true;controls.autoRotateSpeed=.65;controls.target.set(0,0,0);
+ const controls=new OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=true;controls.dampingFactor=.06;controls.autoRotate=true;controls.autoRotateSpeed=.55;
+ controls.enableRotate=true;controls.enablePan=true;controls.screenSpacePanning=true;
+ controls.minPolarAngle=.02;controls.maxPolarAngle=Math.PI-.02;
+ controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;
+ controls.minDistance=7;controls.maxDistance=48;controls.rotateSpeed=.9;controls.panSpeed=.85;controls.zoomSpeed=1.1;
+ controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
+ controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+ controls.target.set(0,0,0);
  scene.add(new THREE.AmbientLight(0xffffff,1.5));
  const key=new THREE.PointLight(0x74cfff,38,40);key.position.set(2,5,8);scene.add(key);
  const layers=[{name:'INPUT',count:cfg.features.length,labels:cfg.features.slice(0,10),color:0x54c7ec},
  ...Array.from({length:cfg.hidden_layers},(_,i)=>({name:'HIDDEN '+(i+1),count:cfg.hidden_units,labels:Array.from({length:8},(_,j)=>'H'+(i+1)+'-N'+String(j+1).padStart(2,'0')),color:0xa895ff})),
  {name:'OUTPUT',count:1,labels:['Failure Probability'],color:0x55dfa8}];
+ camera.position.set(0,3.5,Math.max(19,(layers.length-1)*3.15));controls.update();
  const maxNodes=Math.max(...layers.map(l=>l.labels.length));
- const positions=[],groups=[],lineObjects=[],particles=[];
+ const positions=[],groups=[],lineObjects=[],particles=[],nodeObjects=[];
  const makeText=(text,color)=>{
   const c=document.createElement('canvas');const ctx=c.getContext('2d');c.width=512;c.height=96;
   ctx.font='bold 30px Inter,Segoe UI,sans-serif';ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.textAlign='center';ctx.fillText(text,256,58,500);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
-  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
   sprite.scale.set(2.1,.4,1);return sprite;
  };
  layers.forEach((layer,li)=>{
@@ -323,7 +332,7 @@ try{
   layer.labels.forEach((label,i)=>{
    const p=new THREE.Vector3(x,ys[i],(i%3-1)*.18);layerPts.push(p);
    const mat=new THREE.MeshStandardMaterial({color:layer.color,emissive:layer.color,emissiveIntensity:.26,roughness:.32,metalness:.12});
-   const mesh=new THREE.Mesh(new THREE.SphereGeometry(li === layers.length - 1 ? 0.19 : 0.115,24,18),mat);mesh.position.copy(p);scene.add(mesh);
+   const mesh=new THREE.Mesh(new THREE.SphereGeometry(li === layers.length - 1 ? 0.19 : 0.115,24,18),mat);mesh.position.copy(p);mesh.userData={layerIndex:li,nodeIndex:i,label};scene.add(mesh);nodeObjects.push({mesh,layerIndex:li,nodeIndex:i,label,baseColor:layer.color});
    const glow=new THREE.Mesh(new THREE.SphereGeometry(li === layers.length - 1 ? 0.25 : 0.16,18,14),new THREE.MeshBasicMaterial({color:layer.color,transparent:true,opacity:.08,depthWrite:false}));glow.position.copy(p);scene.add(glow);
    if(li===0||li===layers.length-1){const sprite=makeText(label,layer.color);sprite.position.set(x-(li===0?1.15:-1.45),ys[i],.25);scene.add(sprite);groups.push(sprite);}
    else {const sprite=makeText(label,layer.color);sprite.position.set(x+.82,ys[i],.2);scene.add(sprite);groups.push(sprite);}
@@ -337,16 +346,35 @@ try{
   a.forEach((p,i)=>{
    [i% b.length,(i+1)%b.length,(i+3)%b.length].forEach(j=>{
     const q=b[j];const geo=new THREE.BufferGeometry().setFromPoints([p,q]);
-    const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x79bde8,transparent:true,opacity:.32}));scene.add(line);lineObjects.push(line);
+    const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x79bde8,transparent:true,opacity:.32}));scene.add(line);lineObjects.push({line,sourceLayer:li,sourceIndex:i,targetLayer:li+1,targetIndex:j});
     if(li<2 && (i+j)%3===0){const dot=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshBasicMaterial({color:0x9be8ff}));scene.add(dot);particles.push({dot,p,q,phase:Math.random()});}
    });
   });
  }
  let auto=true,showLabels=true,showLinks=true;
+ const selection=document.getElementById('selection');
+ const resetHighlight=()=>lineObjects.forEach(({line})=>{line.material.color.setHex(0x79bde8);line.material.opacity=.32;});
+ const selectNode=node=>{
+  if(!node){resetHighlight();selection.textContent='Left-drag: rotate · Right-drag: pan · Scroll: zoom · Click a neuron to inspect';return;}
+  lineObjects.forEach(edge=>{
+   const connected=(edge.sourceLayer===node.layerIndex&&edge.sourceIndex===node.nodeIndex)||(edge.targetLayer===node.layerIndex&&edge.targetIndex===node.nodeIndex);
+   edge.line.material.color.setHex(connected?0x55dfa8:0x79bde8);edge.line.material.opacity=connected?1:.045;
+  });
+  selection.textContent=node.label+' · layer '+(node.layerIndex+1)+' · connected paths highlighted';
+ };
  document.getElementById('auto').onclick=e=>{auto=!auto;controls.autoRotate=auto;e.target.textContent='Auto rotate: '+(auto?'On':'Off');e.target.classList.toggle('active',auto)};
  document.getElementById('labels').onclick=e=>{showLabels=!showLabels;groups.forEach(g=>g.visible=showLabels);e.target.textContent='Labels: '+(showLabels?'On':'Off');e.target.classList.toggle('active',showLabels)};
- document.getElementById('links').onclick=e=>{showLinks=!showLinks;lineObjects.forEach(g=>g.visible=showLinks);particles.forEach(g=>g.dot.visible=showLinks);e.target.textContent='Connections: '+(showLinks?'On':'Off');e.target.classList.toggle('active',showLinks)};
- document.getElementById('reset').onclick=()=>{camera.position.set(0,3.5,19);controls.target.set(0,0,0);controls.update()};
+ document.getElementById('links').onclick=e=>{showLinks=!showLinks;lineObjects.forEach(g=>g.line.visible=showLinks);particles.forEach(g=>g.dot.visible=showLinks);e.target.textContent='Connections: '+(showLinks?'On':'Off');e.target.classList.toggle('active',showLinks)};
+ document.getElementById('reset').onclick=()=>{camera.position.set(0,3.5,Math.max(19,(layers.length-1)*3.15));controls.target.set(0,0,0);controls.update();selectNode(null)};
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let pointerStart=null;
+ renderer.domElement.addEventListener('pointerdown',e=>{pointerStart={x:e.clientX,y:e.clientY}});
+ renderer.domElement.addEventListener('pointerup',e=>{
+  if(!pointerStart||Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)>5){pointerStart=null;return;}
+  pointerStart=null;const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(nodeObjects.map(n=>n.mesh),false)[0];
+  if(hit){selectNode(nodeObjects.find(n=>n.mesh===hit.object))}else{selectNode(null)}
+ });
   document.getElementById('fullscreen').onclick=async()=>{try{if(!document.fullscreenElement)await document.querySelector('.panel').requestFullscreen();else await document.exitFullscreen()}catch(err){console.warn('Fullscreen unavailable',err)}};
   document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreen').textContent=document.fullscreenElement?'⤢ Exit full screen':'⛶ Full screen'});
  const clock=new THREE.Clock();let frame=0;
