@@ -313,9 +313,18 @@ try{
  controls.target.set(0,0,0);
  scene.add(new THREE.AmbientLight(0xffffff,1.5));
  const key=new THREE.PointLight(0x74cfff,38,40);key.position.set(2,5,8);scene.add(key);
- const layers=[{name:'INPUT',count:cfg.features.length,labels:cfg.features.slice(0,10),color:0x54c7ec},
- ...Array.from({length:cfg.hidden_layers},(_,i)=>({name:'HIDDEN '+(i+1),count:cfg.hidden_units,labels:Array.from({length:8},(_,j)=>'H'+(i+1)+'-N'+String(j+1).padStart(2,'0')),color:0xa895ff})),
- {name:'OUTPUT',count:1,labels:['Failure Probability'],color:0x55dfa8}];
+ const architecture=cfg.architecture||'ANN';
+ const layers=architecture==='KNN'
+ ? [{name:'INPUT FEATURES',count:cfg.features.length,labels:cfg.features.slice(0,8),color:0x54c7ec},
+    {name:'NEAREST SAMPLES',count:cfg.reference_count||5,labels:Array.from({length:8},(_,i)=>'Sample '+(i+1)),color:0xe9b96e},
+    {name:'WEIGHTED VOTE',count:1,labels:['Failure Probability'],color:0x55dfa8}]
+ : architecture==='LSTM'
+ ? [{name:'INPUT SEQUENCE',count:cfg.sequence_length+' × '+cfg.features.length,labels:cfg.features.slice(0,8).map((x)=>'t: '+x),color:0x54c7ec},
+    ...Array.from({length:cfg.hidden_layers},(_,i)=>({name:'LSTM CELL LAYER '+(i+1),count:cfg.hidden_units,labels:['Forget gate','Input gate','Output gate','Cell state','Hidden state','Candidate state'],color:0xa895ff})),
+    {name:'DENSE OUTPUT',count:1,labels:['Failure Probability'],color:0x55dfa8}]
+ : [{name:'INPUT',count:cfg.features.length,labels:cfg.features.slice(0,10),color:0x54c7ec},
+    ...Array.from({length:cfg.hidden_layers},(_,i)=>({name:'HIDDEN '+(i+1),count:cfg.hidden_units,labels:Array.from({length:8},(_,j)=>'H'+(i+1)+'-N'+String(j+1).padStart(2,'0')),color:0xa895ff})),
+    {name:'OUTPUT',count:1,labels:['Failure Probability'],color:0x55dfa8}];
  camera.position.set(0,3.5,Math.max(19,(layers.length-1)*3.15));controls.update();
  const maxNodes=Math.max(...layers.map(l=>l.labels.length));
  const positions=[],groups=[],lineObjects=[],particles=[],nodeObjects=[];
@@ -420,34 +429,26 @@ def architecture_diagram(
             f"{units} neurons → 1 sigmoid output. Dense layers are fully connected."
         )
         svg = _dense_svg(features, units, layers, title, subtitle)
-        view_2d, view_3d = st.tabs(["2D · Academic diagram", "3D · Interactive architecture"])
-        with view_2d:
-            st.components.v1.html(
-                _svg_viewer_html(svg),
-                height=590,
-                scrolling=False,
-            )
-        with view_3d:
-            st.components.v1.html(
-                _three_d_html({
-                    "features": features, "hidden_units": units, "hidden_layers": layers,
-                }),
-                height=590,
-                scrolling=False,
-            )
     elif selected == "LSTM":
         svg = _lstm(len(features), units, layers, seq)
-        st.components.v1.html(
-            _svg_viewer_html(svg),
-            height=590,
-            scrolling=False,
-        )
     else:
         svg = _knn(len(features))
-        st.markdown(
-            '<div class="ps03-architecture-card" style="padding:.5rem .7rem">'
-            + svg + "</div>",
-            unsafe_allow_html=True,
+
+    view_2d, view_3d = st.tabs(["2D · Architecture diagram", "3D · Interactive architecture"])
+    with view_2d:
+        st.components.v1.html(_svg_viewer_html(svg), height=590, scrolling=False)
+    with view_3d:
+        st.components.v1.html(
+            _three_d_html({
+                "architecture": selected,
+                "features": features,
+                "hidden_units": units,
+                "hidden_layers": layers,
+                "sequence_length": seq,
+                "reference_count": 5,
+            }),
+            height=590,
+            scrolling=False,
         )
     st.caption(
         "Input labels use the same human-readable sensor names as Manual Prediction. "
