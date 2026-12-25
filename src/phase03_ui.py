@@ -294,7 +294,7 @@ def render_phase03_view() -> None:
             "LSTM": "LSTM · Long Short-Term Memory",
             "DNN": "DNN · Deep Neural Network",
         }.get(name, name),
-        help="Select a model first, then train it. Its architecture is displayed only after successful training. KNN is a classical ML algorithm, not a neural network.",
+        help="Select a model first, then train it. ANN and DNN support up to 6 dense hidden layers; LSTM supports up to 6 stacked recurrent layers. KNN is a classical ML algorithm, not a neural network.",
     )
     with st.form("phase03_train_form", border=True):
 
@@ -302,16 +302,19 @@ def render_phase03_view() -> None:
 
         with c1:
             hidden_units = st.selectbox(
-                "Hidden units",
-                [16, 32, 64, 128],
+                "Neurons per hidden layer",
+                [16, 32, 64, 128, 192, 256],
                 index=2,
+                help="Neuron count used by each dense hidden layer or each stacked LSTM layer.",
             )
 
+            default_layers = 1 if architecture == "ANN" else (3 if architecture == "DNN" else 2)
             hidden_layers = st.slider(
-                "DNN / LSTM layers",
+                "Hidden / stacked layers",
                 1,
-                3,
-                2,
+                6,
+                default_layers,
+                help="ANN and DNN use dense hidden layers; LSTM uses stacked recurrent layers. More layers increase CPU training time.",
             )
 
         with c2:
