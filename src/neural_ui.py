@@ -7,7 +7,33 @@ from __future__ import annotations
 
 import html
 import json
+import os
+from pathlib import Path
 import streamlit as st
+
+_ASSET = Path(__file__).resolve().parent / "assets" / "neural_network.js"
+
+def inject(enabled: bool | None = None) -> None:
+    """Keep the existing ambient neural background unchanged."""
+    if enabled is None:
+        enabled = os.getenv("PUMPSENSOR_NEURAL_UI", "1").strip().lower() not in {"0", "false", "no", "off"}
+    if not enabled:
+        return
+    try:
+        script = _ASSET.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return
+    st.html(f"""
+<div id="pumpsensor-neural-visual-layer" aria-hidden="true"><canvas id="pumpsensor-neural-canvas"></canvas></div>
+<style>
+#pumpsensor-neural-visual-layer{{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;pointer-events:none!important;overflow:hidden!important;opacity:.85!important}}
+#pumpsensor-neural-canvas{{width:100%!important;height:100%!important;display:block!important}}
+.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{{background-color:transparent!important}}
+[data-testid="stMain"]{{position:relative!important;z-index:1!important}}
+[data-testid="stSidebar"]{{position:relative!important;z-index:2!important}}
+@media(prefers-reduced-motion:reduce){{#pumpsensor-neural-visual-layer{{opacity:.35!important}}}}
+</style><script>{script}</script>
+""", unsafe_allow_javascript=True)
 
 
 def _label(x, y, text, color="#dbeafe", size=11, weight=600, anchor="middle"):
