@@ -31,7 +31,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
 from torch import nn
-from torch.utils.data import DataLoader, Dataset, TensorDataset
+from torch.utils.data import DataLoader, TensorDataset
 
 from src import config
 from src.ml.data import assert_no_leakage, event_split_index, load_processed
@@ -40,7 +40,7 @@ from src.mlflow_tracking import log_phase03_run, log_phase03_trial
 DEVICE = torch.device("cpu")
 PHASE03_DIR = config.BASE_DIR / "outputs" / "phase03_models"
 LATEST_FILE = PHASE03_DIR / "latest.json"
-ARCHITECTURES = ("ANN", "KNN", "LSTM")
+ARCHITECTURES = ("ANN", "KNN")
 
 
 @dataclass
@@ -54,7 +54,6 @@ class TrainingConfig:
     learning_rate: float = 0.001
     weight_decay: float = 0.0001
     patience: int = 5
-    sequence_length: int = 12
     seed: int = config.RANDOM_STATE
 
 
@@ -73,37 +72,6 @@ class DenseClassifier(nn.Module):
         return self.layers(x).squeeze(-1)
 
 
-class LSTMClassifier(nn.Module):
-    def __init__(self, input_size: int, hidden_units: int, hidden_layers: int, dropout: float):
-        super().__init__()
-        self.lstm = nn.LSTM(input_size, hidden_units, num_layers=hidden_layers,
-                            batch_first=True, dropout=dropout if hidden_layers > 1 else 0.0)
-        self.dropout = nn.Dropout(dropout)
-        self.output = nn.Linear(hidden_units, 1)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        sequence, _ = self.lstm(x)
-        return self.output(self.dropout(sequence[:, -1, :])).squeeze(-1)
-
-
-class WindowDataset(Dataset):
-    """Sequence windows whose complete rows stay inside one partition."""
-    def __init__(self, x: np.ndarray, y: np.ndarray, start: int, stop: int, length: int):
-        self.x, self.y = x, y
-        self.indices = np.arange(start + length - 1, stop, dtype=np.int64)
-        if not len(self.indices):
-            raise ValueError(f"Partition has fewer than {length} rows for LSTM windows.")
-        self.length = length
-
-    def __len__(self) -> int:
-        return len(self.indices)
-
-    def __getitem__(self, item: int) -> tuple[torch.Tensor, torch.Tensor]:
-        end = int(self.indices[item])
-        return (torch.from_numpy(self.x[end - self.length + 1:end + 1]),
-                torch.tensor(self.y[end], dtype=torch.float32))
-
-
 def _seed_everything(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -112,7 +80,7 @@ def _seed_everything(seed: int) -> None:
     torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
 
 
-def prepare_data(frame: pd.DataFrame | None = None, sequence_length: int = 12) -> dict[str, Any]:
+def prepare_data(frame: pd.DataFrame | None = None) -> dict[str, Any]:
     """Load Phase-02 data and create chronological train/validation/test splits.
 
     The existing event-based test split is kept. Validation is a later slice
@@ -160,8 +128,6 @@ def prepare_data(frame: pd.DataFrame | None = None, sequence_length: int = 12) -
         "train_end": str(df[config.TIME_COL].iloc[cut_val - 1]),
         "validation_end": str(df[config.TIME_COL].iloc[cut_test - 1]),
         "test_start": str(df[config.TIME_COL].iloc[cut_test]),
-        "test_evaluation_start": str(df[config.TIME_COL].iloc[min(cut_test + sequence_length - 1, len(df) - 1)]),
-        "sequence_length": int(sequence_length),
         "target": config.TARGET, "target_mode": config.TARGET_MODE,
         "horizon_minutes": config.HORIZON_MIN, "split": "chronological, event-based test; chronological validation",
         "data_fingerprint": hashlib.sha256(
@@ -170,8 +136,7 @@ def prepare_data(frame: pd.DataFrame | None = None, sequence_length: int = 12) -
         ).hexdigest(),
     }
     return {"frame": df, "features": features, "y": y, "x": x_all, "raw": raw,
-            "bounds": aligned, "imputer": imputer, "scaler": scaler, "details": details,
-            "sequence_length": int(sequence_length)}
+            "bounds": aligned, "imputer": imputer, "scaler": scaler, "details": details}
 
 
 def _metrics(y: np.ndarray, probs: np.ndarray, threshold: float = 0.5) -> dict[str, Any]:
@@ -206,24 +171,12 @@ def _metrics(y: np.ndarray, probs: np.ndarray, threshold: float = 0.5) -> dict[s
 def _model(arch: str, n_features: int, cfg: TrainingConfig) -> nn.Module:
     if arch == "ANN":
         return DenseClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
-    if arch == "LSTM":
-        return LSTMClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
     raise ValueError(f"Unsupported architecture: {arch}")
 
 
 def _predict_nn(model: nn.Module, x: np.ndarray, y: np.ndarray, bounds: tuple[int, int],
-                arch: str, seq_len: int, batch_size: int) -> tuple[np.ndarray, np.ndarray, float]:
+                batch_size: int) -> tuple[np.ndarray, np.ndarray, float]:
     start, stop = bounds
-    if arch == "LSTM":
-        ds = WindowDataset(x, y, start, stop, seq_len)
-        indices = ds.indices
-        loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
-        y_eval = y[indices]
-        model.eval(); begin = time.perf_counter(); outputs = []
-        with torch.inference_mode():
-            for xb, _ in loader:
-                outputs.extend(torch.sigmoid(model(xb)).cpu().numpy().tolist())
-        return y_eval, np.asarray(outputs, dtype=np.float32), time.perf_counter() - begin
     xx, yy = x[start:stop], y[start:stop]
     model.eval(); begin = time.perf_counter(); outputs = []
     with torch.inference_mode():
@@ -237,7 +190,7 @@ def _train_knn(cfg: TrainingConfig, data: dict[str, Any]) -> dict[str, Any]:
     x, y, bounds = data["x"], data["y"], data["bounds"]
     train_start, train_stop = bounds["train"]
     test_start, test_stop = bounds["test"]
-    eval_start = test_start + cfg.sequence_length - 1
+    eval_start = test_start
     x_train, y_train = x[train_start:train_stop], y[train_start:train_stop]
     x_test, y_test = x[eval_start:test_stop], y[eval_start:test_stop]
 
@@ -349,27 +302,19 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
         raise ValueError(f"architecture must be one of {ARCHITECTURES}")
     if cfg.epochs < 1 or cfg.batch_size < 2 or cfg.hidden_units < 4 or cfg.hidden_layers < 1:
         raise ValueError("epochs, batch size, hidden units, or hidden layers are out of range.")
-    if cfg.sequence_length < 2 and cfg.architecture == "LSTM":
-        raise ValueError("LSTM sequence length must be at least 2.")
     _seed_everything(cfg.seed)
-    data = prepare_data(frame=frame, sequence_length=cfg.sequence_length)
+    data = prepare_data(frame=frame)
     x, y, bounds = data["x"], data["y"], data["bounds"]
     train_bounds, val_bounds, test_bounds = bounds["train"], bounds["validation"], bounds["test"]
     arch = cfg.architecture
     if arch == "KNN":
         return _train_knn(cfg, data)
-    if arch == "LSTM":
-        tr = WindowDataset(x, y, *train_bounds, cfg.sequence_length)
-        va = WindowDataset(x, y, *val_bounds, cfg.sequence_length)
-        train_loader = DataLoader(tr, batch_size=cfg.batch_size, shuffle=True)
-        val_loader = DataLoader(va, batch_size=cfg.batch_size, shuffle=False)
-    else:
-        tx, ty = x[slice(*train_bounds)], y[slice(*train_bounds)]
-        vx, vy = x[slice(*val_bounds)], y[slice(*val_bounds)]
-        train_loader = DataLoader(TensorDataset(torch.from_numpy(tx), torch.from_numpy(ty.astype(np.float32))),
-                                  batch_size=cfg.batch_size, shuffle=True)
-        val_loader = DataLoader(TensorDataset(torch.from_numpy(vx), torch.from_numpy(vy.astype(np.float32))),
-                                batch_size=cfg.batch_size, shuffle=False)
+    tx, ty = x[slice(*train_bounds)], y[slice(*train_bounds)]
+    vx, vy = x[slice(*val_bounds)], y[slice(*val_bounds)]
+    train_loader = DataLoader(TensorDataset(torch.from_numpy(tx), torch.from_numpy(ty.astype(np.float32))),
+                              batch_size=cfg.batch_size, shuffle=True)
+    val_loader = DataLoader(TensorDataset(torch.from_numpy(vx), torch.from_numpy(vy.astype(np.float32))),
+                            batch_size=cfg.batch_size, shuffle=False)
 
     model = _model(arch, x.shape[1], cfg).to(DEVICE)
     train_y = y[slice(*train_bounds)]
@@ -422,16 +367,13 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
             "epochs_completed": len(history),
         }
 
-    common_offset = cfg.sequence_length - 1
-    nn_test_bounds = test_bounds if arch == "LSTM" else (test_bounds[0] + common_offset, test_bounds[1])
-    y_test, probabilities, inference_seconds = _predict_nn(model, x, y, nn_test_bounds, arch,
-                                                            cfg.sequence_length, cfg.batch_size)
+    y_test, probabilities, inference_seconds = _predict_nn(model, x, y, test_bounds, cfg.batch_size)
     nn_metrics = _metrics(y_test, probabilities)
     results: dict[str, Any] = {arch: {**nn_metrics, "training_seconds": train_seconds,
                                        "inference_seconds": inference_seconds}}
     # Classical baselines use precisely the same split and the same test target rows.
     test_start, test_stop = test_bounds
-    eval_start = test_start + common_offset
+    eval_start = test_start
     x_train = x[slice(*train_bounds)]; y_train = y[slice(*train_bounds)]
     x_test, y_test_common = x[eval_start:test_stop], y[eval_start:test_stop]
     for name, estimator in (
@@ -591,8 +533,7 @@ def list_models() -> list[dict[str, Any]]:
             found.append({"version": metadata["version"], "architecture": metadata["architecture"],
                           "created_at": metadata["created_at"], "path": str(meta_path.parent),
                           "metrics": metadata.get("metrics", {}), "dataset": metadata.get("dataset", {}),
-                          "features": metadata.get("features", []),
-                          "sequence_length": metadata.get("config", {}).get("sequence_length")})
+                          "features": metadata.get("features", []),})
         except (OSError, ValueError, KeyError):
             continue
     return found
@@ -619,10 +560,6 @@ def load_model(path: str | Path) -> tuple[Any, dict[str, Any], dict[str, Any]]:
 def predict_rows(path: str | Path, rows: pd.DataFrame) -> np.ndarray:
     model, metadata, prep = load_model(path)
     features = metadata["features"]
-    if metadata["architecture"] == "LSTM" and config.TIME_COL in rows.columns:
-        timestamps = pd.to_datetime(rows[config.TIME_COL], errors="coerce")
-        if timestamps.isna().any() or not timestamps.is_monotonic_increasing:
-            raise ValueError("LSTM CSV timestamps must be valid and in chronological order.")
     missing = [c for c in features if c not in rows]
     if missing:
         raise ValueError(f"Input is missing sensor feature columns: {missing}")
@@ -630,13 +567,6 @@ def predict_rows(path: str | Path, rows: pd.DataFrame) -> np.ndarray:
     x = prep["scaler"].transform(prep["imputer"].transform(raw)).astype(np.float32)
     if metadata["architecture"] == "KNN":
         return model.predict_proba(x)[:, 1]
-    if metadata["architecture"] == "LSTM":
-        length = int(metadata["config"]["sequence_length"])
-        if len(x) < length:
-            raise ValueError(f"{metadata['architecture']} needs at least {length} chronological sensor rows; received {len(x)}.")
-        windows = np.stack([x[i - length + 1:i + 1] for i in range(length - 1, len(x))])
-        with torch.inference_mode():
-            return torch.sigmoid(model(torch.from_numpy(windows))).numpy()
     with torch.inference_mode():
         return torch.sigmoid(model(torch.from_numpy(x))).numpy()
 
