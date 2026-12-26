@@ -24,6 +24,7 @@
 - [Training and evaluation](#training-and-evaluation)
 - [MLflow experiment tracking](#mlflow-experiment-tracking)
 - [Streamlit dashboard](#streamlit-dashboard)
+- [Application screenshots](#application-screenshots)
 - [Technology stack](#technology-stack)
 - [Getting started](#getting-started)
 - [Automated quality checks](#automated-quality-checks)
@@ -144,6 +145,26 @@ Phase 03 is presented through the PumpSensor Streamlit application. Its deep-lea
 - Saved-model prediction support.
 
 The dashboard also retains the broader predictive-maintenance workflow, including pipeline execution, run history, classical model training and prediction pages.
+
+## Application screenshots
+
+The screenshots below provide a visual reference for the Phase 03 dashboard and its interface.
+
+<details>
+<summary>View Phase 03 application screenshots</summary>
+
+![Phase 03 screenshot 1](docs/screenshots/1.png)
+![Phase 03 screenshot 2](docs/screenshots/2.png)
+![Phase 03 screenshot 3](docs/screenshots/3.png)
+![Phase 03 screenshot 4](docs/screenshots/4.png)
+![Phase 03 screenshot 5](docs/screenshots/5.png)
+![Phase 03 screenshot 6](docs/screenshots/6.png)
+![Phase 03 screenshot 7](docs/screenshots/7.png)
+![Phase 03 screenshot 8](docs/screenshots/8.png)
+![Phase 03 screenshot 9](docs/screenshots/9.png)
+![Phase 03 screenshot 10](docs/screenshots/10.png)
+
+</details>
 
 ## Technology stack
 
