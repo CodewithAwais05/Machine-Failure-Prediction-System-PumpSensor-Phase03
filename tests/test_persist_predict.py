@@ -265,3 +265,16 @@ def test_predict_cli(artifact_path, sample, tmp_path, capsys):
     assert main(["--csv", str(tmp_path / "missing.csv"), "--model", str(artifact_path)]) == 2  # no input
     sample.drop(columns=["sensor_00"]).to_csv(csv, index=False)
     assert main(["--csv", str(csv), "--model", str(artifact_path)]) == 2                        # bad schema
+
+def test_dataframe_batch_preserves_index_and_threshold_override(predictor, sample):
+    indexed = sample.iloc[:6].copy()
+    indexed.index = [10, 20, 30, 40, 50, 60]
+
+    out = predictor.predict_dataframe(indexed, threshold=0.0)
+
+    assert out.index.tolist() == indexed.index.tolist()
+    assert (out[PREDICTION_COL] == 1).all()
+    assert np.isfinite(out[PROBABILITY_COL]).all()
+
+    with pytest.raises(PredictionInputError, match="between 0 and 1"):
+        predictor.predict_dataframe(indexed, threshold=1.1)
