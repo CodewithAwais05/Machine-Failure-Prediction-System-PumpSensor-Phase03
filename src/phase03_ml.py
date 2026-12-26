@@ -40,7 +40,7 @@ from src.mlflow_tracking import log_phase03_run, log_phase03_trial
 DEVICE = torch.device("cpu")
 PHASE03_DIR = config.BASE_DIR / "outputs" / "phase03_models"
 LATEST_FILE = PHASE03_DIR / "latest.json"
-ARCHITECTURES = ("ANN", "KNN", "LSTM", "DNN")
+ARCHITECTURES = ("ANN", "KNN", "LSTM")
 
 
 @dataclass
@@ -205,8 +205,6 @@ def _metrics(y: np.ndarray, probs: np.ndarray, threshold: float = 0.5) -> dict[s
 
 def _model(arch: str, n_features: int, cfg: TrainingConfig) -> nn.Module:
     if arch == "ANN":
-        return DenseClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
-    if arch == "DNN":
         return DenseClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
     if arch == "LSTM":
         return LSTMClassifier(n_features, cfg.hidden_units, cfg.hidden_layers, cfg.dropout)
@@ -588,6 +586,8 @@ def list_models() -> list[dict[str, Any]]:
     for meta_path in sorted(PHASE03_DIR.glob("*/metadata.json"), reverse=True):
         try:
             metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+            if metadata.get("architecture") not in ARCHITECTURES:
+                continue
             found.append({"version": metadata["version"], "architecture": metadata["architecture"],
                           "created_at": metadata["created_at"], "path": str(meta_path.parent),
                           "metrics": metadata.get("metrics", {}), "dataset": metadata.get("dataset", {}),
@@ -601,6 +601,11 @@ def list_models() -> list[dict[str, Any]]:
 def load_model(path: str | Path) -> tuple[Any, dict[str, Any], dict[str, Any]]:
     folder = Path(path)
     metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+    if metadata.get("architecture") not in ARCHITECTURES:
+        raise ValueError(
+            f"Unsupported saved architecture '{metadata.get('architecture')}'. "
+            f"Supported architectures: {', '.join(ARCHITECTURES)}."
+        )
     prep = joblib.load(folder / "preprocessor.joblib")
     if metadata.get("architecture") == "KNN":
         return joblib.load(folder / "estimator.joblib"), metadata, prep

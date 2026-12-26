@@ -229,7 +229,7 @@ def render_phase03_view() -> None:
     hero3d.render(palette=PALETTES[active_theme], page="phase03", height=390)
 
     st.caption(
-        "CPU-first ANN, LSTM and DNN neural training plus KNN "
+        "CPU-first ANN and LSTM neural training plus KNN "
         "benchmarking, using the Phase-02 24-hour early-warning label."
     )
 
@@ -292,9 +292,8 @@ def render_phase03_view() -> None:
             "ANN": "ANN · Artificial Neural Network",
             "KNN": "KNN · K-Nearest Neighbours",
             "LSTM": "LSTM · Long Short-Term Memory",
-            "DNN": "DNN · Deep Neural Network",
         }.get(name, name),
-        help="Select a model first, then train it. ANN and DNN support up to 6 dense hidden layers; LSTM supports up to 6 stacked recurrent layers. KNN is a classical ML algorithm, not a neural network.",
+        help="Select a model first, then train it. ANN supports up to 6 dense hidden layers; LSTM supports up to 6 stacked recurrent layers. KNN is a classical ML algorithm, not a neural network.",
     )
     with st.form("phase03_train_form", border=True):
 
@@ -308,13 +307,13 @@ def render_phase03_view() -> None:
                 help="Neuron count used by each dense hidden layer or each stacked LSTM layer.",
             )
 
-            default_layers = 1 if architecture == "ANN" else (3 if architecture == "DNN" else 2)
+            default_layers = 1 if architecture == "ANN" else 2
             hidden_layers = st.slider(
                 "Hidden / stacked layers",
                 1,
                 6,
                 default_layers,
-                help="ANN and DNN use dense hidden layers; LSTM uses stacked recurrent layers. More layers increase CPU training time.",
+                help="ANN uses dense hidden layers; LSTM uses stacked recurrent layers. More layers increase CPU training time.",
             )
 
         with c2:
@@ -371,7 +370,7 @@ def render_phase03_view() -> None:
         )
 
     if architecture is None:
-        st.info("Select ANN, DNN, LSTM or KNN above. The architecture visualization will appear only after that model trains successfully.")
+        st.info("Select ANN, LSTM or KNN above. The architecture visualization will appear only after that model trains successfully.")
 
     if submitted and architecture is not None:
         # Never leave a previous model's diagram visible while a new run is training.
@@ -623,5 +622,5 @@ def render_phase03_view() -> None:
 
     else:
         st.info(
-            "No Phase-03 artifacts are saved yet. Train an ANN, KNN, LSTM or DNN above to create a versioned model."
+            "No Phase-03 artifacts are saved yet. Train an ANN, LSTM or KNN above to create a versioned model."
         )
