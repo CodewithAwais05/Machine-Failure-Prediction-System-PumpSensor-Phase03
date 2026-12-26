@@ -26,6 +26,7 @@
 - [Streamlit dashboard](#streamlit-dashboard)
 - [Technology stack](#technology-stack)
 - [Getting started](#getting-started)
+- [Automated quality checks](#automated-quality-checks)
 - [Three-phase project structure](#three-phase-project-structure)
 - [Limitations and responsible use](#limitations-and-responsible-use)
 - [Author and academic context](#author-and-academic-context)
@@ -237,6 +238,21 @@ The main Phase 03 files are organized as follows:
 | `tests/` | Automated tests |
 | `.github/workflows/` | GitHub Actions quality workflow |
 | `Report/` | Academic project report |
+
+## Automated quality checks
+
+GitHub Actions runs the Phase 03 quality workflow when code is pushed to `main` or a pull request targets `main`.
+
+The workflow uses Python 3.12 and performs these checks:
+
+```bash
+python -m compileall -q app.py src tests
+pytest -q tests/test_mlflow_tracking.py
+```
+
+The compile step checks Python syntax across the application, source modules and tests. The targeted Pytest command runs the MLflow tracking tests. These checks do not replace a full end-to-end evaluation of the deployed dashboard.
+
+Review individual runs in the repository's [GitHub Actions tab](https://github.com/CodewithAwais05/Machine-Failure-Prediction-System-PumpSensor-Phase03/actions).
 
 ## Three-phase project structure
 
