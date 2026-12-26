@@ -229,7 +229,7 @@ def render_phase03_view() -> None:
     hero3d.render(palette=PALETTES[active_theme], page="phase03", height=390)
 
     st.caption(
-        "CPU-first ANN and LSTM neural training plus KNN "
+        "CPU-first ANN neural training plus KNN "
         "benchmarking, using the Phase-02 24-hour early-warning label."
     )
 
@@ -291,9 +291,8 @@ def render_phase03_view() -> None:
         format_func=lambda name: {
             "ANN": "ANN · Artificial Neural Network",
             "KNN": "KNN · K-Nearest Neighbours",
-            "LSTM": "LSTM · Long Short-Term Memory",
         }.get(name, name),
-        help="Select a model first, then train it. ANN supports up to 6 dense hidden layers; LSTM supports up to 6 stacked recurrent layers. KNN is a classical ML algorithm, not a neural network.",
+        help="Select a model first, then train it. ANN supports up to 6 dense hidden layers. KNN is a classical ML algorithm, not a neural network.",
     )
     with st.form("phase03_train_form", border=True):
 
@@ -304,7 +303,7 @@ def render_phase03_view() -> None:
                 "Neurons per hidden layer",
                 [16, 32, 64, 128, 192, 256],
                 index=2,
-                help="Neuron count used by each dense hidden layer or each stacked LSTM layer.",
+                help="Neuron count used by each dense hidden layer.",
             )
 
             default_layers = 1 if architecture == "ANN" else 2
@@ -313,7 +312,7 @@ def render_phase03_view() -> None:
                 1,
                 6,
                 default_layers,
-                help="ANN uses dense hidden layers; LSTM uses stacked recurrent layers. More layers increase CPU training time.",
+                help="More dense layers increase CPU training time.",
             )
 
         with c2:
@@ -352,15 +351,6 @@ def render_phase03_view() -> None:
                 5,
             )
 
-            sequence_length = st.selectbox(
-                "LSTM sequence length",
-                [6, 12, 24, 48],
-                index=1,
-                help=(
-                    "Number of trailing, same-partition sensor "
-                    "rows per LSTM example."
-                ),
-            )
 
         submitted = st.form_submit_button(
             "Train selected model + compare baselines",
@@ -370,7 +360,7 @@ def render_phase03_view() -> None:
         )
 
     if architecture is None:
-        st.info("Select ANN, LSTM or KNN above. The architecture visualization will appear only after that model trains successfully.")
+        st.info("Select ANN or KNN above. The architecture visualization will appear only after that model trains successfully.")
 
     if submitted and architecture is not None:
         # Never leave a previous model's diagram visible while a new run is training.
@@ -385,7 +375,6 @@ def render_phase03_view() -> None:
             batch_size=batch_size,
             learning_rate=learning_rate,
             patience=patience,
-            sequence_length=sequence_length,
         )
 
         progress = st.progress(
@@ -486,7 +475,6 @@ def render_phase03_view() -> None:
             input_features=len(trained_features),
             hidden_units=int(trained_config.get("hidden_units", hidden_units)),
             hidden_layers=int(trained_config.get("hidden_layers", hidden_layers)),
-            sequence_length=int(trained_config.get("sequence_length", sequence_length)),
             feature_names=[
                 sensor_labels.sensor_label(name) for name in trained_features
             ],
@@ -538,7 +526,6 @@ def render_phase03_view() -> None:
                 metadata.get("dataset", {}).get("target_mode"),
                 metadata.get("dataset", {}).get("horizon_minutes"),
                 metadata.get("dataset", {}).get("test_evaluation_start"),
-                metadata.get("config", {}).get("sequence_length"),
                 tuple(metadata.get("features", [])),
             )
 
@@ -549,7 +536,6 @@ def render_phase03_view() -> None:
                     candidate.get("dataset", {}).get("target_mode"),
                     candidate.get("dataset", {}).get("horizon_minutes"),
                     candidate.get("dataset", {}).get("test_evaluation_start"),
-                    candidate.get("sequence_length"),
                     tuple(candidate.get("features", [])),
                 )
 
@@ -622,5 +608,5 @@ def render_phase03_view() -> None:
 
     else:
         st.info(
-            "No Phase-03 artifacts are saved yet. Train an ANN, LSTM or KNN above to create a versioned model."
+            "No Phase-03 artifacts are saved yet. Train an ANN or KNN above to create a versioned model."
         )
