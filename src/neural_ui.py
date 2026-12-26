@@ -400,7 +400,7 @@ def architecture_diagram(
     hidden_layers=2, sequence_length=12, feature_names=None
 ):
     """Render the chosen architecture; visual settings never affect training."""
-    selected = architecture if architecture in {"ANN", "DNN", "LSTM", "KNN"} else "ANN"
+    selected = architecture if architecture in {"ANN", "LSTM", "KNN"} else "ANN"
     features = list(feature_names or [f"Feature {i+1}" for i in range(int(input_features))])
     features = [str(name) for name in features]
     units = max(4, int(hidden_units))
@@ -422,8 +422,8 @@ def architecture_diagram(
         unsafe_allow_html=True,
     )
 
-    if selected in {"ANN", "DNN"}:
-        title = "Artificial Neural Network" if selected == "ANN" else "Deep Neural Network"
+    if selected == "ANN":
+        title = "Artificial Neural Network"
         subtitle = (
             f"{len(features)} named sensor inputs → {layers} hidden layer(s) × "
             f"{units} neurons → 1 sigmoid output. Dense layers are fully connected."
