@@ -367,7 +367,8 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
             "epochs_completed": len(history),
         }
 
-    y_test, probabilities, inference_seconds = _predict_nn(model, x, y, test_bounds, cfg.batch_size)
+    nn_test_bounds = (test_bounds[0] + 11, test_bounds[1])
+    y_test, probabilities, inference_seconds = _predict_nn(model, x, y, nn_test_bounds, cfg.batch_size)
     nn_metrics = _metrics(y_test, probabilities)
     results: dict[str, Any] = {arch: {**nn_metrics, "training_seconds": train_seconds,
                                        "inference_seconds": inference_seconds}}
