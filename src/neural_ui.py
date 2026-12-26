@@ -190,52 +190,6 @@ def _dense_svg(input_features, units, hidden_layers, title, subtitle):
     return _shell(width, height, title, subtitle, "".join(body))
 
 
-def _lstm(input_count, units, hidden_layers, sequence_length):
-    width, height = 940, 410
-    xs = [145, 390, 635]
-    body = []
-    for i, x in enumerate(xs):
-        body.append(
-            f'<rect x="{x-82}" y="112" width="164" height="185" rx="14" '
-            'fill="#132d45" stroke="#9b8cff" stroke-width="1.5"/>'
-        )
-        body.append(_label(x, 92, f"TIME STEP t+{i}", "#69d2ff", 10, 800))
-        for j, (name, color) in enumerate([
-            ("FORGET GATE", "#e9b96e"), ("INPUT GATE", "#54c7ec"),
-            ("OUTPUT GATE", "#55dfa8")
-        ]):
-            y = 140 + j * 43
-            body.append(
-                f'<rect x="{x-58}" y="{y}" width="116" height="29" rx="7" '
-                f'fill="{color}" fill-opacity=".13" stroke="{color}"/>'
-            )
-            body.append(_label(x, y+19, name, color, 9, 800))
-        body.append(f'<path d="M{x-57} 277 H{x+57}" stroke="#9b8cff" stroke-width="2"/>')
-        body.append(_label(x, 292, "CELL STATE cₜ", "#d8cfff", 9, 700))
-        if i < 2:
-            body.append(
-                f'<path d="M{x+84} 205 H{xs[i+1]-88} m-10 -6 l10 6 -10 6" '
-                'stroke="#76b9e8" stroke-width="2" fill="none"/>'
-            )
-    body += [
-        _label(145, 345, f"Input: {sequence_length} × {input_count}", "#b5c8d8", 10, 500),
-        _label(390, 345, f"Hidden size: {units}", "#b5c8d8", 10, 500),
-        _label(635, 345, f"Stacked layers: {hidden_layers}", "#b5c8d8", 10, 500),
-    ]
-    body.append(
-        '<path d="M720 205 H795" stroke="#55dfa8" stroke-width="2"/>'
-        '<circle cx="830" cy="205" r="19" fill="#10243a" stroke="#55dfa8" stroke-width="3"/>'
-        '<circle cx="830" cy="205" r="6" fill="#55dfa8"/>'
-    )
-    body.append(_label(830, 250, "DENSE OUTPUT", "#55dfa8", 9, 800))
-    body.append(_label(width/2, 385,
-        "Cell state carries long-term context; hidden state carries recurrent output.",
-        "#8da9c2", 10, 500))
-    return _shell(width, height, "Long Short-Term Memory Network",
-                  "Recurrent cells with input, forget and output gates plus persistent cell state.",
-                  "".join(body))
-
-
 def _knn(input_count):
     body = [
         '<rect x="45" y="115" width="150" height="95" rx="12" fill="#132d45" stroke="#54c7ec"/>',
@@ -318,10 +272,7 @@ try{
  ? [{name:'INPUT FEATURES',count:cfg.features.length,labels:cfg.features.slice(0,8),color:0x54c7ec},
     {name:'NEAREST SAMPLES',count:cfg.reference_count||5,labels:Array.from({length:8},(_,i)=>'Sample '+(i+1)),color:0xe9b96e},
     {name:'WEIGHTED VOTE',count:1,labels:['Failure Probability'],color:0x55dfa8}]
- : architecture==='LSTM'
- ? [{name:'INPUT SEQUENCE',count:cfg.sequence_length+' × '+cfg.features.length,labels:cfg.features.slice(0,8).map((x)=>'t: '+x),color:0x54c7ec},
-    ...Array.from({length:cfg.hidden_layers},(_,i)=>({name:'LSTM CELL LAYER '+(i+1),count:cfg.hidden_units,labels:['Forget gate','Input gate','Output gate','Cell state','Hidden state','Candidate state'],color:0xa895ff})),
-    {name:'DENSE OUTPUT',count:1,labels:['Failure Probability'],color:0x55dfa8}]
+
  : [{name:'INPUT',count:cfg.features.length,labels:cfg.features.slice(0,10),color:0x54c7ec},
     ...Array.from({length:cfg.hidden_layers},(_,i)=>({name:'HIDDEN '+(i+1),count:cfg.hidden_units,labels:Array.from({length:8},(_,j)=>'H'+(i+1)+'-N'+String(j+1).padStart(2,'0')),color:0xa895ff})),
     {name:'OUTPUT',count:1,labels:['Failure Probability'],color:0x55dfa8}];
@@ -397,15 +348,14 @@ try{
 
 def architecture_diagram(
     architecture="ANN", *, input_features=52, hidden_units=64,
-    hidden_layers=2, sequence_length=12, feature_names=None
+    hidden_layers=2, feature_names=None
 ):
     """Render the chosen architecture; visual settings never affect training."""
-    selected = architecture if architecture in {"ANN", "LSTM", "KNN"} else "ANN"
+    selected = architecture if architecture in {"ANN", "KNN"} else "ANN"
     features = list(feature_names or [f"Feature {i+1}" for i in range(int(input_features))])
     features = [str(name) for name in features]
     units = max(4, int(hidden_units))
     layers = max(1, int(hidden_layers))
-    seq = max(2, int(sequence_length))
 
     st.markdown(
         f"""<div class="ps03-architecture-card">
@@ -429,8 +379,6 @@ def architecture_diagram(
             f"{units} neurons → 1 sigmoid output. Dense layers are fully connected."
         )
         svg = _dense_svg(features, units, layers, title, subtitle)
-    elif selected == "LSTM":
-        svg = _lstm(len(features), units, layers, seq)
     else:
         svg = _knn(len(features))
 
@@ -444,7 +392,6 @@ def architecture_diagram(
                 "features": features,
                 "hidden_units": units,
                 "hidden_layers": layers,
-                "sequence_length": seq,
                 "reference_count": 5,
             }),
             height=590,
