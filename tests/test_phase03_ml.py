@@ -64,3 +64,33 @@ def test_training_saves_loads_and_predicts(tmp_path, monkeypatch, architecture):
     assert np.isfinite(predictions).all()
     assert len(predictions) == len(scored)
 
+def test_knn_training_saves_loads_and_predicts(tmp_path, monkeypatch):
+    from sklearn.neighbors import KNeighborsClassifier
+    from src import phase03_ml
+
+    monkeypatch.setattr(phase03_ml, "PHASE03_DIR", tmp_path / "phase03")
+    monkeypatch.setattr(phase03_ml, "LATEST_FILE", tmp_path / "phase03" / "latest.json")
+    cfg = TrainingConfig(architecture="KNN", seed=7)
+    result = train_model(cfg, frame=_frame())
+
+    model, metadata, prep = load_model(result["artifact_path"])
+    assert metadata["architecture"] == "KNN"
+    assert isinstance(model, KNeighborsClassifier)
+    assert prep["scaler"] is not None
+    assert {"KNN", "Logistic Regression", "Decision Tree",
+            "Random Forest", "Hist Gradient Boosting"}.issubset(result["metrics"])
+    test_row_counts = {metric["test_rows"] for metric in result["metrics"].values()}
+    assert len(test_row_counts) == 1
+
+    scored = _frame().iloc[:8][metadata["features"]]
+    predictions = predict_rows(result["artifact_path"], scored)
+    assert len(predictions) == len(scored)
+    assert np.isfinite(predictions).all()
+    assert ((predictions >= 0) & (predictions <= 1)).all()
+
+
+def test_phase03_keeps_ann_and_knn_as_supported_architectures():
+    from src.phase03_ml import ARCHITECTURES
+
+    assert ARCHITECTURES == ("ANN", "KNN")
+
