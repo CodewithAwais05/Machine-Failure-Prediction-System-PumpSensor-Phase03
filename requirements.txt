@@ -20,5 +20,6 @@ pyarrow>=15
 python-dotenv>=1.0
 
 # --- web app + experiment tracking ---
+altair>=5.0
 streamlit>=1.57,<2.0
 mlflow==2.22.4
