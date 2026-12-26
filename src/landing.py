@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src import hero3d, neural_ui, theme
+from src import hero3d, theme
 
 
 def _enter_workspace() -> None:
@@ -14,7 +14,6 @@ def render(current_theme: str) -> None:
     """Render a theme-aware introduction before opening the full dashboard."""
     palette = theme.PALETTES[current_theme]
     theme.inject(current_theme)
-    neural_ui.inject()
     hero3d.render(palette=palette, page="phase03", height=470)
 
     st.markdown(
@@ -68,8 +67,6 @@ def render(current_theme: str) -> None:
         """,
         unsafe_allow_html=True,
     )
-
-    neural_ui.architecture_diagram()
 
     left, center, right = st.columns([1, 2, 1])
     with center:
