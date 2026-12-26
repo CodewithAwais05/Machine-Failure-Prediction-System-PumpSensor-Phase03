@@ -216,6 +216,28 @@ streamlit run app.py
 
 For local use, ensure the configured API and processed Phase-02 training data are available. For Streamlit Community Cloud, configure the required secrets and ensure the remote data/API dependencies are accessible from the deployed app.
 
+## Repository structure
+
+The main Phase 03 files are organized as follows:
+
+| Path | Purpose |
+|---|---|
+| `app.py` | Streamlit application entry point |
+| `src/phase03_ui.py` | Phase 03 dashboard and model-selection interface |
+| `src/phase03_ml.py` | Phase 03 model training and evaluation workflow |
+| `src/neural_ui.py` | Neural-network architecture visualization components |
+| `src/pytorch_mlflow.py` | PyTorch and MLflow integration utilities |
+| `src/mlflow_tracking.py` | Experiment-tracking helpers |
+| `src/ml/` | Shared classical ML data, pipeline, training and prediction modules |
+| `src/api.py` | Flask data API |
+| `src/api_client.py` | Authenticated API client |
+| `data/` | Sensor and processed data used by the application |
+| `docs/` | Project documentation and viva guide |
+| `docs/screenshots/` | Dashboard screenshots |
+| `tests/` | Automated tests |
+| `.github/workflows/` | GitHub Actions quality workflow |
+| `Report/` | Academic project report |
+
 ## Three-phase project structure
 
 | Phase | Responsibility | Repository |
