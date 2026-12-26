@@ -58,8 +58,6 @@ def predict_with_pytorch(feature_values: dict[str, float]) -> dict[str, Any]:
         raise FileNotFoundError("No Phase-03 model is saved. Train a model in Deep Learning / Phase-03 first.")
     latest = json.loads(LATEST_FILE.read_text(encoding="utf-8"))
     metadata = json.loads((Path(latest["path"]) / "metadata.json").read_text(encoding="utf-8"))
-    if metadata["architecture"] == "LSTM":
-        raise ValueError("LSTM prediction requires a chronological sensor history, not a single row.")
     probability = float(predict_rows(latest["path"], pd.DataFrame([feature_values]))[0])
     return {"failure_probability": probability,
             "predicted_failure": int(probability >= metadata.get("threshold", 0.5)),
