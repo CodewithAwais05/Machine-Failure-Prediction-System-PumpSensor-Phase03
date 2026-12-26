@@ -190,7 +190,7 @@ def _train_knn(cfg: TrainingConfig, data: dict[str, Any]) -> dict[str, Any]:
     x, y, bounds = data["x"], data["y"], data["bounds"]
     train_start, train_stop = bounds["train"]
     test_start, test_stop = bounds["test"]
-    eval_start = test_start
+    eval_start = test_start + 11
     x_train, y_train = x[train_start:train_stop], y[train_start:train_stop]
     x_test, y_test = x[eval_start:test_stop], y[eval_start:test_stop]
 
@@ -373,7 +373,7 @@ def train_model(cfg: TrainingConfig, frame: pd.DataFrame | None = None,
                                        "inference_seconds": inference_seconds}}
     # Classical baselines use precisely the same split and the same test target rows.
     test_start, test_stop = test_bounds
-    eval_start = test_start
+    eval_start = test_start + 11
     x_train = x[slice(*train_bounds)]; y_train = y[slice(*train_bounds)]
     x_test, y_test_common = x[eval_start:test_stop], y[eval_start:test_stop]
     for name, estimator in (
