@@ -1,5 +1,0 @@
-# Development and test dependencies
-# Install after the main application requirements:
-#   pip install -r requirements.txt -r requirements-dev.txt
-
-pytest>=8.0,<10.0
