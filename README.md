@@ -60,13 +60,13 @@ Chronological / event-based split
               |
               v
 Select model architecture
-       _______|__________________
-      |       |       |          |
-      ANN     DNN     LSTM       KNN
-      |       |       |          |
-      |       PyTorch training          |
-      |       and validation            |
-      |_________________________________|
+       _______|________________
+      |       |       |
+      ANN     LSTM    KNN
+      |       |       |
+      |    PyTorch training
+      |    and validation
+      |____________________
               |
               v
 Model comparison on held-out test data
