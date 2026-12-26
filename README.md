@@ -14,6 +14,22 @@
 
 </div>
 
+## Table of contents
+
+- [Overview](#overview)
+- [Phase 03 objectives](#phase-03-objectives)
+- [Models and architectures](#models-and-architectures)
+- [System workflow](#system-workflow)
+- [Data and prediction objective](#data-and-prediction-objective)
+- [Training and evaluation](#training-and-evaluation)
+- [MLflow experiment tracking](#mlflow-experiment-tracking)
+- [Streamlit dashboard](#streamlit-dashboard)
+- [Technology stack](#technology-stack)
+- [Getting started](#getting-started)
+- [Three-phase project structure](#three-phase-project-structure)
+- [Limitations and responsible use](#limitations-and-responsible-use)
+- [Author and academic context](#author-and-academic-context)
+
 ## Overview
 
 PumpSensor Phase 03 extends the industrial pump predictive-maintenance project with advanced machine-learning experiments and PyTorch-based neural networks. It builds on the processed sensor data and early-warning target established in the earlier phases, and provides a Streamlit interface for training, comparing and evaluating different model architectures.
