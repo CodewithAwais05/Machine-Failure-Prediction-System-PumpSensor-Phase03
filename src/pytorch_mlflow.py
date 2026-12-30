@@ -32,7 +32,7 @@ def train_pytorch_model(
     hidden_dim: int = 64, num_layers: int = 2, dropout: float = 0.2,
     weight_decay: float = 1e-4, test_size: float = 0.2, seed: int = 42,
     experiment_name: str = "Phase03_PyTorch_Pump_Failure", run_name: str | None = None,
-    use_optuna: bool = False, n_trials: int = 8, architecture: str = "DNN",
+    use_optuna: bool = False, n_trials: int = 8, architecture: str = "ANN",
 ) -> dict[str, Any]:
     """Old call signature routed into the current chronological trainer.
 
