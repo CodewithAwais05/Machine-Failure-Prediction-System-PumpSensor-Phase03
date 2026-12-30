@@ -60,8 +60,6 @@ The Phase-03 model selector provides two model choices:
 
 **Important:** KNN is a classical machine-learning algorithm, not a neural network. It is included as a comparative baseline alongside the PyTorch ANN model.
 
-**Architecture note:** DNN is no longer a selectable Phase-03 model. Its former training path used the same dense classifier implementation as ANN, so the duplicate option has been removed; ANN still supports configurable multiple hidden layers.
-
 The dashboard displays a model-faithful architecture diagram for the selected model. ANN shows individual input, hidden and output neurons with fully connected weighted links. KNN is shown as a neighbour-search and voting workflow, not as a neural network.
 
 ## System workflow
