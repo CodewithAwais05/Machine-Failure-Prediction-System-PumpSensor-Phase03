@@ -53,7 +53,7 @@ def train_pytorch_model(
 
 
 def predict_with_pytorch(feature_values: dict[str, float]) -> dict[str, Any]:
-    """Backward-compatible single-reading prediction for a saved ANN/DNN."""
+    """Backward-compatible single-reading prediction for a saved ANN model."""
     if not LATEST_FILE.exists():
         raise FileNotFoundError("No Phase-03 model is saved. Train a model in Deep Learning / Phase-03 first.")
     latest = json.loads(LATEST_FILE.read_text(encoding="utf-8"))
