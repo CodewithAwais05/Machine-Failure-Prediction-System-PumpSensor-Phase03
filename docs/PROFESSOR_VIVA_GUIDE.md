@@ -17,7 +17,7 @@ The current Phase-03 model selector supports **ANN** and **KNN**:
 - **ANN (Artificial Neural Network):** a feed-forward, fully connected PyTorch network. Its input is `(batch_size, n_features)`. Each configurable hidden layer applies a linear transformation, ReLU activation and dropout. The final linear layer emits one raw logit per row, giving an output shape of `(batch_size,)`.
 - **KNN (K-Nearest Neighbors):** a classical machine-learning baseline, not a neural network. It uses scaled sensor features and distance-weighted neighbour voting.
 
-CNN, LSTM and DNN are not selectable architectures in the current Phase-03 implementation. Do not describe them as implemented Phase-03 models in the viva.
+CNN and LSTM are not selectable architectures in the current Phase-03 implementation. Do not describe them as implemented Phase-03 models in the viva.
 
 The ANN uses `BCEWithLogitsLoss` because the target is binary and the network emits raw logits. A capped positive-class weight helps address the rare failure-window class. A sigmoid is applied when logits are converted to probabilities for inference.
 
